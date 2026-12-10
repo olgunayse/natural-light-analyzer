@@ -3,298 +3,348 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Natural Light Analyzer — Prototype</title>
+<title>Natural Light Analyzer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --navy:#1E2A47; --navy-2:#34436A; --ink:#1E2A47; --muted:#5B6683;
-    --powder:#B8D4EC; --powder-2:#DCEAF6; --powder-3:#EEF5FB;
-    --yellow:#F2C14E; --yellow-2:#F9DE92; --yellow-3:#FDF1CC;
-    --cream:#FBF6EC; --cream-2:#F4ECDC; --amber:#D98A1F;
-    --radius:22px;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;background:var(--cream);color:var(--ink);font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-  button{font-family:inherit;cursor:pointer}
-  .app{max-width:1180px;margin:0 auto;padding:22px 22px 40px}
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em}
-  .brand .logo{width:34px;height:34px;border-radius:11px;background:var(--navy);display:grid;place-items:center}
-  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--yellow-3);color:var(--navy);border:1.5px solid var(--yellow);font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:999px}
-  .screen{display:none}
-  .screen.active{display:block;animation:fade .25s ease}
-  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-  .card{background:#fff;border-radius:var(--radius);padding:24px;box-shadow:0 1px 0 rgba(30,42,71,.06),0 8px 24px rgba(30,42,71,.06)}
-  h1{font-size:52px;line-height:1.02;letter-spacing:-.03em;margin:0 0 14px;font-weight:800}
-  h2{font-size:28px;letter-spacing:-.02em;margin:0 0 6px;font-weight:800}
-  h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:700}
-  p{line-height:1.5}
-  .lead{font-size:19px;color:var(--navy-2);max-width:560px;margin:0 0 22px}
-  .btn{border:0;border-radius:999px;padding:14px 24px;font-weight:800;font-size:16px;background:var(--navy);color:#fff;transition:transform .1s}
-  .btn:hover{transform:translateY(-1px)}
-  .btn.secondary{background:var(--powder-2);color:var(--navy)}
-  .btn.yellow{background:var(--yellow);color:var(--navy)}
-  .btn.small{padding:10px 16px;font-size:14px}
-  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+:root{
+  --ink:#1F2A33; --slate:#5E6E7A; --line:#C3CCCA;
+  --vellum:#E6EBE8; --paper:#FAFBF9;
+  --sun:#F5A524; --sun-deep:#C97C00; --sun-soft:#FCE3A8;
+  --ambient:#CFE0EA; --night:#3B4656;
+  --sky:#DCE7EC;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--vellum);color:var(--ink);font-family:"Archivo",system-ui,sans-serif;font-stretch:100%;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun-deep);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 24px 48px}
 
-  /* start */
-  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:stretch}
-  .hero-left{background:var(--navy);color:#fff;border-radius:28px;padding:40px;display:flex;flex-direction:column;justify-content:center}
-  .hero-left .lead{color:var(--powder)}
-  .hero-left .pill{background:rgba(242,193,78,.16);color:var(--yellow-2);border-color:rgba(242,193,78,.6)}
-  .sample{background:#fff;border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:14px}
-  .sample .thumb{background:var(--powder-3);border-radius:18px;padding:10px}
-  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .fact{background:var(--cream);border-radius:14px;padding:10px 12px}
-  .fact b{display:block;font-size:16px}
-  .fact span{font-size:12.5px;color:var(--muted)}
+/* header */
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.mark{display:flex;align-items:center;gap:10px;font-weight:700;font-stretch:125%;font-size:15px;letter-spacing:.01em}
+.mark svg{display:block}
+.note{font-size:13.5px;color:var(--slate);margin:0}
 
-  /* setup */
-  .setup{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-  .choice-group{margin-bottom:22px}
-  .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .choice{background:var(--cream);border:2.5px solid transparent;border-radius:18px;padding:16px;text-align:left;color:var(--navy)}
-  .choice b{display:block;font-size:18px;font-weight:800;margin-bottom:3px}
-  .choice span{font-size:13.5px;color:var(--muted)}
-  .choice[aria-pressed="true"]{background:var(--powder-3);border-color:var(--navy)}
-  .choice .ico{height:28px;margin-bottom:6px;display:block}
+/* scenario sentence */
+.scenario{font-stretch:118%;font-weight:600;font-size:clamp(26px,3.6vw,46px);line-height:1.18;letter-spacing:-.015em;margin:28px 0 22px;max-width:30ch}
+.scenario label{position:relative;display:inline-block}
+.scenario select{appearance:none;-webkit-appearance:none;border:0;background:transparent;font-weight:700;font-stretch:118%;font-size:inherit;letter-spacing:inherit;padding:0 .9em 0 0;border-bottom:4px solid var(--sun);cursor:pointer;line-height:1.05}
+.scenario label::after{content:"";position:absolute;right:.15em;top:50%;width:.32em;height:.32em;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-  /* analyzer */
-  .analyzer{display:grid;grid-template-columns:1.25fr .75fr;gap:20px}
-  .roomcard{padding:18px 18px 14px}
-  .roomhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
-  .bigtime{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1}
-  .state{font-size:18px;font-weight:700;margin-top:4px}
-  .state.direct{color:#9A6A07}
-  .seg{display:inline-flex;background:var(--cream);border-radius:999px;padding:4px;gap:2px}
-  .seg button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px;color:var(--muted)}
-  .seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
-  .controls{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
-  svg.room{width:100%;height:auto;display:block}
-  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);font-weight:500}
-  .legend i{display:inline-block;width:22px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:6px}
-  .slider-wrap{margin-top:12px}
-  input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:10px;border-radius:999px;background:var(--powder-2);outline:none}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--yellow);border:4px solid var(--navy);cursor:grab}
-  input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--yellow);border:4px solid var(--navy);cursor:grab}
-  .timeline{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin-top:12px}
-  .tl{border:0;border-radius:10px;height:46px;font-size:11.5px;font-weight:700;color:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:0;outline:3px solid transparent;outline-offset:1px}
-  .tl.direct{background:var(--yellow)}
-  .tl.ambient{background:var(--powder-2)}
-  .tl.dark{background:#D6D9E2;color:var(--muted)}
-  .tl.sel{outline-color:var(--navy)}
-  .tl small{font-size:9.5px;font-weight:500;opacity:.8}
-  .tlhead{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}
-  .tlhead b{font-size:15px}
-  .tlhead span{font-size:13px;color:var(--muted)}
-  .side{display:flex;flex-direction:column;gap:14px}
-  .summary{background:var(--navy);color:#fff}
-  .summary h3{color:var(--powder)}
-  .summary .num{font-size:30px;font-weight:800;letter-spacing:-.02em}
-  .summary p{margin:6px 0 0;color:var(--powder-2);font-size:14px}
-  .tip{border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
-  .tip .ti{flex:0 0 36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:#fff}
-  .tip b{display:block;font-size:15.5px;margin-bottom:2px}
-  .tip p{margin:0;font-size:13.8px;color:var(--navy-2);line-height:1.42}
-  .tip.glare{background:var(--yellow-3)}
-  .tip.heat{background:#FBE3C4}
-  .tip.ambient{background:var(--powder-3)}
-  .tip.tour{background:var(--cream-2)}
-  .disclaimer{font-size:12.5px;color:var(--muted);background:var(--cream);border-radius:12px;padding:8px 12px;display:flex;gap:8px;align-items:center}
-  .coach{display:none;background:var(--yellow);color:var(--navy);border-radius:20px;padding:14px 18px;margin-bottom:16px;align-items:center;justify-content:space-between;gap:12px}
-  .coach.show{display:flex}
-  .coach .step{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
-  .coach .msg{font-size:16px;font-weight:700;margin-top:2px}
-  .hl{animation:pulse 1.4s ease-in-out infinite}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+/* tabs */
+.tabs{display:flex;gap:4px;border-bottom:1.5px solid var(--ink);margin-bottom:22px;overflow-x:auto}
+.tabs button{border:1.5px solid transparent;border-bottom:0;background:none;padding:10px 18px 9px;font-weight:600;font-size:15px;cursor:pointer;border-radius:8px 8px 0 0;margin-bottom:-1.5px;color:var(--slate);white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--paper);border-color:var(--ink);color:var(--ink)}
+.view[hidden]{display:none}
 
-  /* plan */
-  .plan{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-  .bars{display:grid;gap:10px}
-  .bar{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:10px;font-weight:700;font-size:14px}
-  .strip{display:grid;grid-template-columns:repeat(15,1fr);gap:2px}
-  .strip i{height:22px;border-radius:5px}
-  .check{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--cream-2);cursor:pointer;font-size:15px}
-  .check input{width:20px;height:20px;accent-color:var(--navy);margin-top:1px}
-  .flag{background:var(--cream);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:14.5px}
-  .flag b{display:block}
+/* room view */
+.room-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.stage{background:var(--sky);border:1.5px solid var(--ink);border-radius:12px;padding:14px 14px 8px;transition:background-color .5s}
+@media (prefers-reduced-motion:reduce){.stage{transition:none}}
+svg.plan{display:block;width:100%;height:auto;touch-action:none}
+.plan [data-item]{cursor:grab}
+.plan [data-item]:focus{outline:none}
+.plan [data-item]:focus-visible .body{stroke:var(--sun-deep);stroke-width:4}
+.hint{font-size:14px;color:var(--ink);margin:6px 2px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.linkbtn{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px;color:var(--ink)}
 
-  @media (max-width:880px){
-    .hero,.setup,.analyzer,.plan{grid-template-columns:1fr}
-    h1{font-size:38px}
-    .tl{height:40px;font-size:10px}.tl small{display:none}
-  }
-#mainRoom [data-desk]{cursor:grab;touch-action:none}
-#mainRoom [data-desk]:focus-visible rect:first-of-type{stroke:#285a92;stroke-width:4}
-.desk-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 12px}
-.desk-feedback{font-size:.88rem;color:var(--navy-2);margin:0 0 16px}
-.comparison{margin-top:20px}
-.comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.comparison-grid figure{margin:0}
-.comparison-grid figcaption{font-size:.88rem;color:var(--navy-2)}
-@media(max-width:600px){.comparison-grid{grid-template-columns:1fr}}
+/* scrubber */
+.scrub{margin-top:16px;background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;padding:14px 16px 12px}
+.scrub-row{display:flex;align-items:center;gap:14px}
+.play{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:var(--sun);display:grid;place-items:center;cursor:pointer}
+.play svg{display:block}
+.strip-wrap{flex:1;position:relative}
+.daystrip{display:flex;height:30px;border-radius:6px;overflow:hidden;border:1.5px solid var(--ink)}
+.daystrip i{flex:1}
+.daystrip .direct{background:var(--sun)}
+.daystrip .ambient{background:var(--ambient)}
+.daystrip .dark{background:var(--night)}
+.daystrip .desk{background:var(--sun-deep)}
+input.time{position:absolute;inset:-6px 0;width:100%;height:42px;margin:0;opacity:0;cursor:ew-resize}
+.needle{position:absolute;top:-7px;bottom:-7px;width:3px;margin-left:-1.5px;background:var(--ink);pointer-events:none;border-radius:2px}
+.needle::before{content:"";position:absolute;top:-2px;left:50%;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--ink)}
+.strip-wrap:focus-within .needle::before{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--sun-deep)}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--slate);margin-top:6px;padding:0 0 0 58px}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--slate);margin-top:10px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{width:14px;height:14px;border-radius:3px;border:1px solid var(--ink);display:inline-block}
+.rbands{margin:8px 0 0 58px;display:grid;gap:4px}
+.rband{position:relative;height:16px}
+.rband span{position:absolute;top:0;bottom:0;border:1.5px solid var(--ink);border-radius:4px;background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(31,42,51,.18) 4px 5px);font-size:11px;font-weight:600;line-height:13px;padding:0 4px;white-space:nowrap;overflow:hidden}
+
+/* readout */
+.readout{background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;padding:20px}
+.clock{font-stretch:125%;font-weight:700;font-size:44px;letter-spacing:-.02em;line-height:1}
+.state{display:flex;align-items:center;gap:8px;font-weight:600;font-size:18px;margin-top:8px}
+.state i{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--ink)}
+.sunbox{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center;margin:18px 0 4px;padding:14px 0;border-top:1.5px solid var(--line);border-bottom:1.5px solid var(--line)}
+.sunbox b{display:block;font-size:22px;font-stretch:115%;line-height:1.2}
+.sunbox p{margin:4px 0 0;font-size:14px;color:var(--slate);line-height:1.4}
+.hits{list-style:none;margin:14px 0 0;padding:0}
+.hits li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.hits li:last-child{border-bottom:0}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;border:1.5px solid var(--ink);white-space:nowrap}
+.tag.on{background:var(--sun)}
+.tag.off{background:var(--paper);color:var(--slate);border-color:var(--line)}
+.advice{margin:14px 0 0;font-size:15px;line-height:1.5;background:var(--sun-soft);border-radius:8px;padding:12px 14px}
+.advice.calm{background:var(--ambient)}
+.advice.night{background:#DADFE6}
+.total{margin-top:16px;font-size:14px;color:var(--slate)}
+.total b{display:block;color:var(--ink);font-size:17px}
+.conf{list-style:none;padding:0;margin:6px 0 0;font-size:14.5px}
+.conf li{padding:4px 0 4px 18px;position:relative}
+.conf li::before{content:"";position:absolute;left:0;top:11px;width:9px;height:9px;border-radius:2px;background:var(--sun-deep)}
+.conf li.ok::before{background:var(--ambient);border:1px solid var(--ink)}
+
+.guide{margin-top:16px;border:1.5px dashed var(--slate);border-radius:12px;padding:14px 16px}
+.guide h2{font-size:15px;margin:0 0 8px;font-weight:700}
+.guide ol{margin:0;padding:0;list-style:none;counter-reset:g}
+.guide li{counter-increment:g;display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:4px 0;color:var(--ink)}
+.guide li::before{content:counter(g);flex:0 0 22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:12px;font-weight:700}
+.guide li.done{color:var(--slate);text-decoration:line-through}
+.guide li.done::before{content:"✓";background:var(--sun)}
+.guide .linkbtn{font-size:13px;margin-top:6px}
+
+/* routine editor */
+.routine{margin-top:16px;background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;padding:14px 16px}
+.routine h2{font-size:16px;margin:0 0 2px;font-stretch:112%}
+.routine p.sub{margin:0 0 8px;font-size:13.5px;color:var(--slate)}
+.rrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--line)}
+.rrow label.act{display:flex;align-items:center;gap:8px;min-width:190px;font-weight:600;font-size:15px;cursor:pointer}
+.rrow input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink)}
+.rrow select{border:1.5px solid var(--ink);border-radius:8px;background:var(--paper);padding:4px 8px;font-size:14px}
+.rrow .to{font-size:14px;color:var(--slate)}
+.rrow.off select{opacity:.45}
+
+/* compare */
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cmp{background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;padding:16px}
+.cmp-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.cmp-controls label{font-size:13px;color:var(--slate);display:flex;flex-direction:column;gap:3px}
+.cmp-controls select{border:1.5px solid var(--ink);border-radius:8px;background:var(--paper);padding:6px 10px;font-weight:600;font-size:15px}
+.cmp .stage{padding:10px 10px 4px}
+.cmp-cap{margin:12px 0 0;font-size:15px}
+.cmp-cap b{font-stretch:115%}
+.cmp-cap ul{margin:8px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
+.diff{margin:18px 0 0;font-size:17px;font-weight:500;max-width:70ch}
+.cmp-time{margin-bottom:18px}
+.cmp-time label{font-weight:600;white-space:nowrap}
+
+/* listings */
+.lhead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:18px}
+.lhead .scrub{margin:0;flex:1;min-width:300px}
+.lhead p{margin:0;max-width:62ch;font-size:15px}
+.lcard{background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;padding:16px}
+.lname{width:100%;border:0;border-bottom:1.5px dashed var(--slate);background:transparent;font-stretch:118%;font-weight:700;font-size:24px;padding:2px 0;margin-bottom:10px}
+.lname:focus{border-bottom-color:var(--ink);outline:none}
+.facts{border:0;margin:0 0 12px;padding:0}
+.fact{display:grid;grid-template-columns:110px 1fr auto;gap:8px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.fact>span.fl{font-size:13.5px;color:var(--slate)}
+.fact .ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.fact input[type=number]{width:62px;border:1.5px solid var(--ink);border-radius:8px;padding:4px 6px;background:var(--paper)}
+.fact select{border:1.5px solid var(--ink);border-radius:8px;padding:4px 6px;background:var(--paper);font-size:14px}
+.fact input[type=range]{width:120px;accent-color:var(--ink)}
+.fact .help{grid-column:2 / 4;font-size:12.5px;color:var(--slate);margin-top:-2px}
+.src{border:1.5px solid var(--ink);border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;cursor:pointer;background:var(--ambient);white-space:nowrap}
+.src[aria-pressed="false"]{background:var(--paper);border-style:dashed;color:var(--slate)}
+.dial{display:block}
+.srcnote{font-size:13px;color:var(--slate);margin:0 0 10px}
+.metrics{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px}
+.metrics th{text-align:left;font-weight:500;color:var(--slate);padding:7px 8px 7px 0;border-top:1px solid var(--line);width:52%;vertical-align:top}
+.metrics td{padding:7px 0;border-top:1px solid var(--line);font-weight:600;vertical-align:top}
+.metrics td.better{background:linear-gradient(90deg,var(--sun-soft),transparent);padding-left:6px;border-radius:4px 0 0 4px}
+.verdict{margin:20px 0 0;background:var(--paper);border:1.5px solid var(--ink);border-left:8px solid var(--sun);border-radius:12px;padding:16px 20px;font-size:17px;max-width:none}
+.verdict p{margin:0 0 6px}
+
+/* plan */
+.tour-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+.panel{background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;padding:20px}
+.panel h2{font-stretch:118%;font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
+.panel .sub{margin:0 0 16px;color:var(--slate);font-size:14px}
+.year{display:grid;grid-template-columns:42px repeat(33,1fr);gap:2px;font-size:12px}
+.year .m{color:var(--slate);align-self:center}
+.year i{height:20px;border-radius:2px}
+.year i.dark{background:var(--night)}
+.year i.ambient{background:var(--ambient)}
+.year i.direct{background:var(--sun)}
+.year i.desk{background:var(--sun-deep)}
+.year i.now{outline:2px solid var(--ink);outline-offset:0}
+.year .h{color:var(--slate);font-size:11px;text-align:left;white-space:nowrap}
+.planfor{display:flex;gap:8px;align-items:center;font-size:14px;margin:0 0 14px}
+.planfor select{border:1.5px solid var(--ink);border-radius:8px;padding:5px 8px;background:var(--paper);font-weight:600}
+.visits{list-style:none;padding:0;margin:0}
+.visits li{padding:12px 0;border-bottom:1px solid var(--line)}
+.visits li b{display:block;font-stretch:112%}
+.checks label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}
+.checks input{width:20px;height:20px;margin-top:1px;accent-color:var(--ink)}
+.btn{border:1.5px solid var(--ink);background:var(--sun);border-radius:99px;padding:10px 18px;font-weight:600;cursor:pointer}
+.btn.quiet{background:var(--paper)}
+.fine{font-size:13px;color:var(--slate);margin-top:14px}
+
+@media (max-width:960px){
+  .room-grid,.tour-grid,.cmp-grid{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .fact{grid-template-columns:1fr auto}.fact>span.fl{grid-column:1 / 3}.fact .help{grid-column:1 / 3}
+  .rrow label.act{min-width:0;width:100%}
+}
+@media print{
+  body{background:#fff}.top,.scenario,.tabs,#view-room,#view-compare,#view-listings,.noprint{display:none!important}
+  #view-tour{display:block!important}.panel{border-color:#999}
+}
 </style>
 </head>
 <body>
-<div class="app">
-  <div class="topbar">
-    <div class="brand">
-      <div class="logo"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="4.5" fill="#F2C14E"/><g stroke="#F2C14E" stroke-width="2" stroke-linecap="round"><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M4 16l1.4-1.4M14.6 5.4L16 4"/></g></svg></div>
+<div class="wrap">
+  <header class="top">
+    <div class="mark">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="5" fill="none" stroke="#1F2A33" stroke-width="2"/><rect x="24" y="6" width="3" height="16" fill="#1F2A33"/><path d="M24 7 L9 12 L9 26 L24 21Z" fill="#F5A524"/></svg>
       Natural Light Analyzer
     </div>
-    <span class="pill" id="topPill">Prototype · Illustrative sample scenarios</span>
-  </div>
+    <p class="note">Dallas, Texas. Results are estimates for a clear day, not measurements of a real home.</p>
+  </header>
 
-  <!-- 1. START -->
-  <section class="screen active" id="s-start" data-screen="start">
-    <div class="hero">
-      <div class="hero-left">
-        <span class="pill" style="align-self:flex-start;margin-bottom:18px">For renters &amp; buyers</span>
-        <h1>See how a room's daylight changes, before you move in.</h1>
-        <p class="lead">A tour shows you one moment. Slide through the day to see when direct sun hits the room, when it's soft ambient light, and what to check on your next visit.</p>
-        <div class="row">
-          <button class="btn yellow" id="startWalk">Start guided walkthrough</button>
-          <button class="btn secondary" id="startFree">Explore on my own</button>
+  <h1 class="scenario" id="scenario">
+    A room whose window faces
+    <label><span class="sr">Window direction</span><select id="dir">
+      <option value="0">north</option><option value="90" selected>east</option><option value="180">south</option><option value="270">west</option>
+    </select></label>, with
+    <label><span class="sr">Outside the window</span><select id="sur">
+      <option value="clear" selected>an open</option><option value="trees">a tree-shaded</option>
+    </select></label> view, on a day in
+    <label><span class="sr">Month</span><select id="month"></select></label>.
+  </h1>
+
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" id="tab-room" aria-controls="view-room" aria-selected="true">Sample room</button>
+    <button role="tab" id="tab-compare" aria-controls="view-compare" aria-selected="false" tabindex="-1">Compare months</button>
+    <button role="tab" id="tab-listings" aria-controls="view-listings" aria-selected="false" tabindex="-1">Compare listings</button>
+    <button role="tab" id="tab-tour" aria-controls="view-tour" aria-selected="false" tabindex="-1">Tour plan</button>
+  </nav>
+
+  <!-- ROOM -->
+  <section class="view" id="view-room" role="tabpanel" aria-labelledby="tab-room">
+    <div class="room-grid">
+      <div>
+        <div class="stage" id="stage">
+          <svg class="plan" id="plan" viewBox="0 0 700 448" aria-label="Floor plan of the room. The desk, sofa and TV can be moved."></svg>
+          <p class="hint"><span>Drag the desk, sofa or TV. With the keyboard, tab to one and use the arrow keys.</span><button class="linkbtn" id="resetFurniture">Put furniture back</button></p>
         </div>
+        <div class="scrub">
+          <div class="scrub-row">
+            <button class="play" id="play" aria-label="Play the day"><svg id="playIcon" width="16" height="16" viewBox="0 0 16 16"><path d="M4 2 L14 8 L4 14Z" fill="#1F2A33"/></svg></button>
+            <div class="strip-wrap">
+              <div class="daystrip" id="daystrip" aria-hidden="true"></div>
+              <div class="needle" id="needle"></div>
+              <input class="time" id="time" type="range" min="5" max="21" step="0.25" value="9" aria-label="Time of day">
+            </div>
+          </div>
+          <div class="ticks" aria-hidden="true"><span>5 AM</span><span>9 AM</span><span>1 PM</span><span>5 PM</span><span>9 PM</span></div>
+          <div class="rbands" id="rbands" aria-hidden="true"></div>
+          <div class="key">
+            <span><i style="background:var(--sun)"></i>Direct sun in the room</span>
+            <span><i style="background:var(--sun-deep)"></i>Direct sun on the desk</span>
+            <span><i style="background:var(--ambient)"></i>Ambient daylight</span>
+            <span><i style="background:var(--night)"></i>After dark</span>
+          </div>
+        </div>
+        <div class="routine" id="routineRoom"></div>
       </div>
-      <div class="sample">
-        <div class="row" style="justify-content:space-between">
-          <div><h3 style="margin:0">Sample room</h3><h2 style="margin:2px 0 0">Dallas living room</h2></div>
-          <span class="pill">Sample</span>
+
+      <aside class="readout">
+        <div aria-live="polite">
+          <div class="clock" id="clock">9:00 AM</div>
+          <div class="state"><i id="stateSwatch"></i><span id="stateText">Direct sun</span></div>
         </div>
-        <div class="thumb"><svg class="room" id="thumbRoom" viewBox="0 0 680 470"></svg></div>
-        <div class="facts">
-          <div class="fact"><b>16 × 14 ft</b><span>Living room</span></div>
-          <div class="fact"><b>10 ft window</b><span>One wall</span></div>
-          <div class="fact"><b>Desk + TV</b><span>Home office use</span></div>
+        <div class="sunbox">
+          <svg id="gauge" width="92" height="56" viewBox="0 0 92 56" aria-hidden="true"></svg>
+          <div><b id="sunAngle">31° high</b><p id="sunWhy"></p></div>
         </div>
-      </div>
+        <ul class="hits" id="hits"></ul>
+        <p class="advice" id="advice"></p>
+        <div class="total"><span>During your routine on this day</span><ul class="conf" id="conf"></ul></div>
+        <div class="total"><span>Direct sun in the room on this day</span><b id="total"></b></div>
+        <div class="guide noprint" id="guide">
+          <h2>New here? Try these</h2>
+          <ol>
+            <li id="g1">Drag along the day strip, or press play, to watch the light move.</li>
+            <li id="g2">At 9 AM, drag the desk out of the yellow patch.</li>
+            <li id="g3">Open Compare listings and enter two apartments you're considering.</li>
+          </ol>
+          <button class="linkbtn" id="hideGuide">Hide these tips</button>
+        </div>
+      </aside>
     </div>
   </section>
 
-  <!-- 2. SETUP -->
-  <section class="screen" id="s-setup" data-screen="setup">
-    <div class="coach" id="coachSetup"><div><div class="step">Walkthrough · Step 1 of 4</div><div class="msg">Keep East-facing and Clear, then tap “See my room.”</div></div></div>
-    <div class="setup">
-      <div class="card">
-        <h3>Sample Dallas living room</h3>
-        <h2>Tell us about the window</h2>
-        <p style="color:var(--muted);margin:0 0 20px">Two quick choices. You can change them later.</p>
-        <div class="choice-group">
-          <h3>Which way does the window face?</h3>
-          <div class="choices" id="dirChoices">
-            <button class="choice" data-dir="east" aria-pressed="true"><span class="ico"><svg width="30" height="24" viewBox="0 0 30 24"><path d="M5 18a10 10 0 0 1 20 0" fill="#F2C14E" stroke="#1E2A47" stroke-width="2"/><line x1="1" y1="19" x2="29" y2="19" stroke="#1E2A47" stroke-width="2.4" stroke-linecap="round"/><path d="M15 2v3M5 7l2 2M25 7l-2 2" stroke="#1E2A47" stroke-width="2" stroke-linecap="round"/><path d="M11 23h8" stroke="#1E2A47" stroke-width="2" stroke-linecap="round"/></svg></span><b>East-facing</b><span>Sun rises on this side</span></button>
-            <button class="choice" data-dir="west" aria-pressed="false"><span class="ico"><svg width="30" height="24" viewBox="0 0 30 24"><path d="M5 18a10 10 0 0 1 20 0" fill="#F9DE92" stroke="#1E2A47" stroke-width="2"/><line x1="1" y1="19" x2="29" y2="19" stroke="#1E2A47" stroke-width="2.4" stroke-linecap="round"/><path d="M15 1v5M12 4l3 3 3-3" stroke="#1E2A47" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>West-facing</b><span>Sun sets on this side</span></button>
-          </div>
-        </div>
-        <div class="choice-group">
-          <h3>What's outside the window?</h3>
-          <div class="choices" id="surChoices">
-            <button class="choice" data-sur="clear" aria-pressed="true"><span class="ico"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="6" fill="#F2C14E" stroke="#1E2A47" stroke-width="2"/><path d="M13 1v3M13 22v3M1 13h3M22 13h3M4.5 4.5l2 2M19.5 19.5l2 2M4.5 21.5l2-2M19.5 6.5l2-2" stroke="#1E2A47" stroke-width="2" stroke-linecap="round"/></svg></span><b>Clear</b><span>Open view, nothing blocking</span></button>
-            <button class="choice" data-sur="trees" aria-pressed="false"><span class="ico"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="10" r="8.5" fill="#B8D4EC" stroke="#1E2A47" stroke-width="2"/><path d="M13 18v7" stroke="#1E2A47" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>Tree-shaded</b><span>Tall trees nearby</span></button>
-          </div>
-        </div>
-        <div class="row">
-          <button class="btn" id="toRoom">See my room →</button>
-          <button class="btn secondary small" data-go="start">Back</button>
-        </div>
-      </div>
-      <div class="card" style="background:var(--powder-3)">
-        <h3>Tip from the interviews</h3>
-        <p style="font-size:18px;font-weight:700;margin:0 0 8px">People already check window direction with a compass app.</p>
-        <p style="margin:0 0 16px;color:var(--navy-2)">That tells you <em>where</em> the sun is. This tool shows what it means <em>inside the room</em>, hour by hour.</p>
-        <svg class="room" id="setupRoom" viewBox="0 0 680 470"></svg>
+  <!-- COMPARE MONTHS -->
+  <section class="view" id="view-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+    <div class="scrub cmp-time">
+      <div class="scrub-row">
+        <label for="ctime">Same time: <span id="ctimeLabel">9:00 AM</span></label>
+        <div class="strip-wrap"><div class="daystrip" style="background:linear-gradient(90deg,var(--night),var(--ambient) 15%,var(--sun-soft) 50%,var(--ambient) 85%,var(--night))"></div><div class="needle" id="cneedle"></div><input class="time" id="ctime" type="range" min="5" max="21" step="0.25" value="9"></div>
       </div>
     </div>
+    <div class="cmp-grid">
+      <div class="cmp" id="cmpA"></div>
+      <div class="cmp" id="cmpB"></div>
+    </div>
+    <p class="diff" id="diff" aria-live="polite"></p>
+    <p class="fine">Both sides use the sample room and your furniture layout. Change any setting on either side to compare months, window directions or shade.</p>
   </section>
 
-  <!-- 3. ANALYZER -->
-  <section class="screen" id="s-room" data-screen="room">
-    <div class="coach" id="coachRoom"><div><div class="step" id="coachStep">Walkthrough · Step 2 of 4</div><div class="msg" id="coachMsg"></div></div><button class="btn small" id="coachNext">Next</button></div>
-    <div class="analyzer">
-      <div class="card roomcard">
-        <div class="roomhead">
-          <div>
-            <div class="bigtime" id="bigTime">9 AM</div>
-            <div class="state" id="stateText">Direct sunlight</div>
-          </div>
-          <div style="text-align:right">
-            <div class="seg" id="seasonSeg"><button data-season="summer" aria-pressed="true">☀ Summer</button><button data-season="winter" aria-pressed="false">❄ Winter</button></div>
-          </div>
-        </div>
-        <div class="controls">
-          <div class="seg" id="dirSeg"><button data-dir="east" aria-pressed="true">East window</button><button data-dir="west" aria-pressed="false">West window</button></div>
-          <div class="seg" id="surSeg"><button data-sur="clear" aria-pressed="true">Clear</button><button data-sur="trees" aria-pressed="false">Tree-shaded</button></div>
-        </div>
-        <svg class="room" id="mainRoom" viewBox="0 0 680 470" role="group" aria-label="Room diagram"></svg>
-        <div class="desk-tools"><span>Drag the desk or focus it and use the arrow keys.</span><button class="btn secondary small" id="resetDesk">Reset desk</button></div>
-        <p class="desk-feedback" id="deskFeedback" aria-live="polite"></p>
-        <div class="legend">
-          <span><i style="background:var(--yellow-2);border:1.5px solid var(--yellow)"></i>Direct sunlight</span>
-          <span><i style="background:var(--powder-2);border:1.5px solid var(--powder)"></i>Ambient daylight</span>
-          <span><i style="background:#C9CEDB"></i>No daylight</span>
-        </div>
-        <div class="slider-wrap">
-          <div class="tlhead"><b>Drag through the day</b></div>
-          <input type="range" id="hour" min="6" max="20" step="1" value="9" aria-label="Hour of day">
-          <div class="tlhead"><b>Timeline · tap an hour</b><span>Yellow = direct sun in the room</span></div>
-          <div class="timeline" id="timeline"></div>
-        </div>
-      </div>
-      <div class="side">
-        <div class="card summary">
-          <h3>Direct sun today</h3>
-          <div class="num" id="sumHours">7 AM – 12 PM</div>
-          <p id="sumSub"></p>
-          <p><b id="sunPos"></b></p>
-          <p>A lower sun angle can send light farther into the room when it enters the window.</p>
-        </div>
-        <div id="tips" class="side"></div>
-        <div class="disclaimer">ⓘ <span>Illustrative sample scenario based on typical Dallas sun angles. Not a measurement of a real listing.</span></div>
-        <div class="row">
-          <button class="btn" id="toPlan">Build my tour plan →</button>
-          <button class="btn secondary small" data-go="setup">Edit room</button>
-          <button class="btn secondary small" id="compareBtn" aria-expanded="false" aria-controls="comparePanel">Compare seasons</button>
+  <!-- COMPARE LISTINGS -->
+  <section class="view" id="view-listings" role="tabpanel" aria-labelledby="tab-listings" hidden>
+    <div class="lhead">
+      <p>Enter what each listing tells you: the room size from the floor plan, the window from the photos, the direction from a map, and the floor from the unit number. Mark anything you had to guess.</p>
+      <div class="scrub">
+        <div class="scrub-row">
+          <label for="lmonth" class="sr">Month</label>
+          <select id="lmonth" style="border:1.5px solid var(--ink);border-radius:8px;padding:5px 8px;background:var(--paper);font-weight:600"></select>
+          <label for="ltime" style="font-weight:600;white-space:nowrap"><span id="ltimeLabel">9:00 AM</span></label>
+          <div class="strip-wrap"><div class="daystrip" style="background:linear-gradient(90deg,var(--night),var(--ambient) 15%,var(--sun-soft) 50%,var(--ambient) 85%,var(--night))"></div><div class="needle" id="lneedle"></div><input class="time" id="ltime" type="range" min="5" max="21" step="0.25" value="9"></div>
         </div>
       </div>
     </div>
-    <section class="card comparison" id="comparePanel" hidden>
-      <h2>Summer and winter</h2>
-      <p id="compareContext"></p>
-      <div class="comparison-grid">
-        <figure><h3>Summer</h3><svg class="room" id="summerRoom" viewBox="0 0 680 470" role="img" aria-label="Summer room diagram"></svg><figcaption id="summerCaption"></figcaption></figure>
-        <figure><h3>Winter</h3><svg class="room" id="winterRoom" viewBox="0 0 680 470" role="img" aria-label="Winter room diagram"></svg><figcaption id="winterCaption"></figcaption></figure>
-      </div>
-    </section>
+    <div class="cmp-grid">
+      <div class="lcard" id="lcard0"></div>
+      <div class="lcard" id="lcard1"></div>
+    </div>
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+    <div class="routine" id="routineListings"></div>
+    <p class="fine">Year figures average the 15th of each month on a clear day. Trees and buildings are simplified: a higher floor sees over more of them.</p>
   </section>
 
-  <!-- 4. TOUR PLAN -->
-  <section class="screen" id="s-plan" data-screen="plan">
-    <div class="coach" id="coachPlan"><div><div class="step">Walkthrough · Step 4 of 4</div><div class="msg">Here's what to check on a follow-up tour. Tick items off as you go.</div></div><button class="btn small" data-go="start">Done</button></div>
-    <div class="plan">
-      <div class="card">
-        <h3>Your follow-up tour plan</h3>
-        <h2 id="planTitle">East-facing living room</h2>
-        <p style="color:var(--muted);margin:0 0 18px" id="planSub">Sample Dallas room · clear surroundings</p>
-        <div class="bars" id="planBars"></div>
-        <div class="legend" style="margin-top:12px">
-          <span><i style="background:var(--yellow)"></i>Direct sun</span>
-          <span><i style="background:var(--powder-2)"></i>Ambient</span>
-          <span><i style="background:#D6D9E2"></i>Dark</span>
+  <!-- TOUR PLAN -->
+  <section class="view" id="view-tour" role="tabpanel" aria-labelledby="tab-tour" hidden>
+    <div class="planfor noprint"><label for="tourSrc">Plan a visit for</label><select id="tourSrc"></select></div>
+    <div class="tour-grid">
+      <div class="panel">
+        <h2 id="yearTitle">Your room across the year</h2>
+        <p class="sub" id="yearSub"></p>
+        <div class="year" id="year" role="img"></div>
+        <div class="key">
+          <span><i style="background:var(--sun)"></i>Direct sun in the room</span>
+          <span><i style="background:var(--sun-deep)"></i>Direct sun on the desk</span>
+          <span><i style="background:var(--ambient)"></i>Ambient daylight</span>
+          <span><i style="background:var(--night)"></i>After dark</span>
         </div>
-        <h3 style="margin-top:24px">What we flagged</h3>
-        <div id="planFlags"></div>
       </div>
-      <div class="card">
-        <h3>Check on your next visit</h3>
-        <div id="planChecks"></div>
-        <div class="disclaimer" style="margin-top:16px">ⓘ <span>Illustrative sample scenario. Confirm in person; real light depends on overhangs, blinds, neighbors and weather.</span></div>
-        <div class="row" style="margin-top:16px">
-          <button class="btn secondary small" data-go="room">← Back to room</button>
-          <button class="btn small" data-go="start">Start over</button>
+      <div class="panel">
+        <h2>When to visit</h2>
+        <p class="sub">Times to see the light you'd actually live with.</p>
+        <ul class="visits" id="visits"></ul>
+        <h2 style="margin-top:22px">Check on your visit</h2>
+        <div class="checks" id="checks"></div>
+        <div class="noprint" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="print">Print tour plan</button>
+          <button class="btn quiet" id="backRoom">Back to the room</button>
         </div>
+        <p class="fine">Real light also depends on roof overhangs, blinds, neighbors and weather. Use these times to plan a visit, then confirm in person.</p>
       </div>
     </div>
   </section>
@@ -302,328 +352,488 @@
 
 <script>
 (function(){
-  // ---------- Sun model (Dallas, 32.78N 96.80W). Summer = Jun 21 (CDT), Winter = Dec 21 (CST) ----------
-  const LAT=32.78, LON=-96.80;
-  function sun(doy,hour,tz){
-    const g=2*Math.PI/365*(doy-1+(hour-12)/24);
-    const eot=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
-    const dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
-    const tst=hour*60+eot+4*LON-60*tz;
-    const ha=(tst/4-180)*Math.PI/180, la=LAT*Math.PI/180;
-    const cz=Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha);
-    const alt=90-Math.acos(cz)*180/Math.PI;
-    let az=Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(la)-Math.tan(dec)*Math.cos(la))*180/Math.PI+180;
-    return {alt,az};
-  }
-  const SEASONS={summer:{doy:172,tz:-5},winter:{doy:355,tz:-6}};
-  // Room (feet). x: 0 (back wall) -> 16 (window wall). y: 0 (top) -> 14 (bottom)
-  const W=16,D=14, SILL=2.5, HEAD=7.5, WIN=[1.2,12.2];
-  const OBJ={
-    desk:{x:8.4,y:0.25,w:4.2,h:2.7,hp:2.5,label:"Desk"},
-    sofa:{x:0.3,y:4.8,w:2.6,h:6.6,hp:1.5,label:"Sofa"},
-    tv:{x:5.2,y:13.0,w:5.2,h:0.75,hp:3.5,label:"TV"}
+"use strict";
+/* ---------- Sun position (NOAA approximation), Dallas ---------- */
+const LAT=32.78, LON=-96.80;
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DOY=[15,46,74,105,135,172,196,227,258,288,319,355];
+const TZ=[-6,-6,-5,-5,-5,-5,-5,-5,-5,-5,-6,-6];
+const LEAFY=[false,false,false,true,true,true,true,true,true,true,false,false];
+function sunAt(m,hour){
+  const doy=DOY[m], tz=TZ[m];
+  const g=2*Math.PI/365*(doy-1+(hour-12)/24);
+  const eot=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+  const dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  const ha=((hour*60+eot+4*LON-60*tz)/4-180)*Math.PI/180, la=LAT*Math.PI/180;
+  const cz=Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha);
+  const alt=90-Math.acos(Math.max(-1,Math.min(1,cz)))*180/Math.PI;
+  const az=(Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(la)-Math.tan(dec)*Math.cos(la))*180/Math.PI+180+360)%360;
+  return {alt,az};
+}
+
+/* ---------- Rooms ----------
+   Plan coordinates in feet. x: 0 = back wall → depth = window wall. y: 0 = top → width.
+   A listing gives "width × depth": width runs along the window wall. */
+function geo(width,depth,winW,tall){
+  const ww=Math.max(2,Math.min(width-1,winW));
+  return {width,depth,win:[(width-ww)/2,(width+ww)/2],sill:tall?0.3:2.5,head:tall?8.5:7.5};
+}
+function layout(g){
+  const sofaH=Math.min(6.8,g.width-3);
+  return {
+    desk:{name:"Desk",w:4.2,h:2.4,hp:2.5,x:Math.max(0.3,g.depth-6.8),y:0.3},
+    sofa:{name:"Sofa",w:2.8,h:sofaH,hp:1.5,x:0.35,y:Math.max(0.3,(g.width-sofaH)/2)},
+    tv:{name:"TV",w:Math.min(5.2,g.depth-4),h:0.8,hp:3.5,x:Math.max(3.4,g.depth/2-2.6),y:g.width-1.1}
   };
-  const state={dir:"east",sur:"clear",season:"summer",hour:9,walk:0,desk:{...OBJ.desk}};
+}
+const SAMPLE=geo(14,16,11,false);
+const clone=o=>JSON.parse(JSON.stringify(o));
 
-  function analyze(hour,o){
-    o=o||state;
-    const s=SEASONS[o.season]; const p=sun(s.doy,hour,s.tz);
-    const winAz=o.dir==="east"?90:270;
-    let inc=p.az-winAz; inc=((inc+540)%360)-180;
-    const tanA=Math.tan(Math.max(p.alt,0.1)*Math.PI/180);
-    let blocked=false, direct=false;
-    if(p.alt>3 && Math.abs(inc)<75){
-      const reach=HEAD/tanA*Math.cos(inc*Math.PI/180);
-      direct=reach>1.5;
-      // Trees: leafy in summer block sun below 35°, bare branches in winter block below 12° (illustrative)
-      if(direct && o.sur==="trees"){ const lim=o.season==="summer"?35:12; if(p.alt<lim){direct=false;blocked=true;} }
-    }
-    const light=p.alt<=0?"dark":(direct?"direct":"ambient");
-    let amb=p.alt<=0?0:Math.min(1,0.35+p.alt/60); if(o.sur==="trees") amb*=0.75;
-    const res={hour,alt:p.alt,az:p.az,inc,direct,blocked,light,amb,tanA,hits:{}};
-    if(direct){ for(const k in OBJ){ res.hits[k]=hitsObj(k==="desk" ? o.desk || OBJ.desk : OBJ[k],res); } }
-    return res;
+/* Obstructions: the angle (degrees) the sun must clear. Higher floors see over more. */
+function obstruction(o){
+  const f=o.floor||0;
+  if(o.sur==="trees") return LEAFY[o.month]?[35,25,12,0][f]:[12,8,4,0][f];
+  if(o.sur==="building") return [30,24,16,8][f];
+  return 0;
+}
+function analyze(o,hour){
+  const g=o.room, p=sunAt(o.month,hour);
+  let inc=p.az-o.bearing; inc=((inc+540)%360)-180;
+  const tanA=Math.tan(Math.max(p.alt,0.5)*Math.PI/180);
+  let direct=false, blocked=false;
+  if(p.alt>2 && Math.abs(inc)<80){
+    direct=g.head/tanA*Math.cos(inc*Math.PI/180)>1.2;
+    if(direct && p.alt<obstruction(o)){direct=false;blocked=true;}
   }
-  function beamPoly(r,hp){
-    const dn=Math.max(0,SILL-hp)/r.tanA, df=(HEAD-hp)/r.tanA;
-    const c=Math.cos(r.inc*Math.PI/180), sn=Math.sin(r.inc*Math.PI/180);
-    // light enters at x=W, travels toward -x; lateral shift = -d*sin(inc) in plan y (works for both orientations since plan is rotated)
-    const P=(d,ye)=>[W-d*c, ye-d*sn];
-    return [P(dn,WIN[0]),P(dn,WIN[1]),P(df,WIN[1]),P(df,WIN[0])];
-  }
-  function inPoly(pt,poly){let ins=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[xi,yi]=poly[i],[xj,yj]=poly[j];if(((yi>pt[1])!==(yj>pt[1]))&&(pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi))ins=!ins;}return ins;}
-  function hitsObj(ob,r){
-    const poly=beamPoly(r,ob.hp); let n=0,t=0;
-    for(let i=0;i<=8;i++)for(let j=0;j<=6;j++){t++; if(inPoly([ob.x+ob.w*i/8,ob.y+ob.h*j/6],poly))n++;}
-    return n/t>0.08;
-  }
-  function dayList(o){const a=[];for(let h=6;h<=20;h++)a.push(analyze(h,o));return a;}
-  function fmt(h){return h===12?"12 PM":h===0?"12 AM":h>12?(h-12)+" PM":h+" AM";}
-  function fmtShort(h){return h===12?"12p":h>12?(h-12)+"p":h+"a";}
-  function ranges(list){const r=[];let s=null;list.forEach((x,i)=>{if(x.direct&&s===null)s=x.hour;if((!x.direct||i===list.length-1)&&s!==null){const e=x.direct?x.hour+1:x.hour;r.push([s,e]);s=null;}});return r;}
-  const endTxt=b=>b>=21?"sunset":fmt(b);
-  function rangeText(list){const r=ranges(list);if(!r.length)return "No direct sun";return r.map(([a,b])=>fmt(a)+" – "+endTxt(b)).join(", ");}
-  function betweenText(list){const r=ranges(list);if(!r.length)return "";const [a,b]=r[0];return "between "+fmt(a)+" and "+endTxt(b);}
-  function compass(az){const n=["north","north-northeast","northeast","east-northeast","east","east-southeast","southeast","south-southeast","south","south-southwest","southwest","west-southwest","west","west-northwest","northwest","north-northwest"];return n[Math.round(az/22.5)%16];}
+  const light=p.alt<=-2?"dark":(direct?"direct":"ambient");
+  let amb=p.alt<=0?0.15:Math.min(1,0.35+p.alt/60); if(o.sur!=="clear")amb*=0.78;
+  const r={hour,alt:p.alt,az:p.az,inc,tanA,direct,blocked,light,amb,hits:{}};
+  if(direct) for(const k in o.items) r.hits[k]=hits(o.items[k],r,g);
+  return r;
+}
+function beam(r,hp,g){
+  const dn=Math.max(0,g.sill-hp)/r.tanA, df=(g.head-hp)/r.tanA;
+  const c=Math.cos(r.inc*Math.PI/180), s=Math.sin(r.inc*Math.PI/180);
+  const P=(d,y)=>[g.depth-d*c,y-d*s];
+  return [P(dn,g.win[0]),P(dn,g.win[1]),P(df,g.win[1]),P(df,g.win[0])];
+}
+function inPoly(pt,poly){let a=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[xi,yi]=poly[i],[xj,yj]=poly[j];if(((yi>pt[1])!==(yj>pt[1]))&&(pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi))a=!a;}return a;}
+function hits(it,r,g){const poly=beam(r,it.hp,g);let n=0,t=0;for(let i=0;i<=8;i++)for(let j=0;j<=6;j++){t++;if(inPoly([it.x+it.w*i/8,it.y+it.h*j/6],poly))n++;}return n/t>0.08;}
+const STEPS=[]; for(let h=5;h<=21.001;h+=0.25)STEPS.push(Math.round(h*100)/100);
+function day(o){return STEPS.map(h=>analyze(o,h));}
 
-  // ---------- Room drawing ----------
-  const S=28, OX=40, OY=36; const X=x=>OX+x*S, Y=y=>OY+y*S;
-  function drawRoom(svg,r,o,opts){
-    o=o||state; opts=opts||{};
-    const dirLabel=(o.dir==="east"?"East":"West")+"-facing";
-    let floorFill="#FFFDF8", ambOp=0;
-    if(r.light==="dark"){floorFill="#E4E7EE";}
-    else {ambOp=0.25+0.55*r.amb;}
-    let s=`<defs>
-      <clipPath id="clip-${svg.id}"><rect x="${X(0)}" y="${Y(0)}" width="${W*S}" height="${D*S}"/></clipPath>
-      <linearGradient id="beam-${svg.id}" gradientUnits="userSpaceOnUse" x1="${X(W)}" y1="0" x2="${X(W-8)}" y2="0">
-        <stop offset="0" stop-color="#F2C14E" stop-opacity=".75"/><stop offset="1" stop-color="#F9DE92" stop-opacity=".55"/></linearGradient>
-      <pattern id="boards-${svg.id}" width="${W*S}" height="14" patternUnits="userSpaceOnUse" x="${X(0)}" y="${Y(0)}"><line x1="0" y1="13.5" x2="${W*S}" y2="13.5" stroke="#1E2A47" stroke-opacity=".05"/></pattern>
-    </defs>`;
-    // floor
-    s+=`<rect x="${X(0)}" y="${Y(0)}" width="${W*S}" height="${D*S}" fill="${floorFill}"/>`;
-    s+=`<rect x="${X(0)}" y="${Y(0)}" width="${W*S}" height="${D*S}" fill="url(#boards-${svg.id})"/>`;
-    // ambient daylight wash, strongest near window
-    if(ambOp>0){
-      s+=`<defs><linearGradient id="amb-${svg.id}" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#B8D4EC" stop-opacity="${(ambOp).toFixed(2)}"/><stop offset="1" stop-color="#DCEAF6" stop-opacity="${(ambOp*0.55).toFixed(2)}"/></linearGradient></defs>`;
-      s+=`<rect x="${X(0)}" y="${Y(0)}" width="${W*S}" height="${D*S}" fill="url(#amb-${svg.id})"/>`;
-    }
-    // rug + table
-    s+=`<rect x="${X(4.2)}" y="${Y(4.9)}" width="${6.8*S}" height="${6.4*S}" rx="6" fill="#fff" fill-opacity=".55" stroke="#1E2A47" stroke-opacity=".35" stroke-width="1.5"/>`;
-    s+=`<circle cx="${X(7.6)}" cy="${Y(8.1)}" r="${1.25*S}" fill="#fff" fill-opacity=".6" stroke="#1E2A47" stroke-opacity=".55" stroke-width="1.6"/>`;
-    // beam
-    if(r.direct){
-      const floor=beamPoly(r,0);
-      const c=Math.cos(r.inc*Math.PI/180), sn=Math.sin(r.inc*Math.PI/180);
-      const shaft=[[W,WIN[0]],[W,WIN[1]],floor[2],floor[3]];
-      const pts=a=>a.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ");
-      s+=`<g clip-path="url(#clip-${svg.id})"><polygon points="${pts(shaft)}" fill="url(#beam-${svg.id})"/>
-          <polygon points="${pts(floor)}" fill="#F2C14E" fill-opacity=".35" stroke="#E0A92A" stroke-width="1.5" stroke-dasharray="5 4"/></g>`;
-    }
-    // furniture
-    const fs=`fill="#fff" stroke="#1E2A47" stroke-width="2"`;
-    const d=o.desk || OBJ.desk, so=OBJ.sofa, tv=OBJ.tv;
-    const hit=k=>r.direct&&r.hits[k];
-    s+=svg.id==="mainRoom"
-      ? '<g data-desk tabindex="0" role="group" aria-label="Movable desk" aria-describedby="deskFeedback">'
-      : '<g>';
-    s+=`<rect x="${X(d.x)}" y="${Y(d.y)}" width="${d.w*S}" height="${d.h*S}" rx="4" ${fs} ${hit("desk")?'fill-opacity=".55"':''}/>`;
-    s+=`<rect x="${X(d.x+1.4)}" y="${Y(d.y+0.45)}" width="${1.4*S}" height="${0.28*S}" rx="2" fill="#1E2A47"/>`; // monitor
-    s+=`<path d="M${X(d.x+1.3)} ${Y(d.y+d.h+0.35)} h${1.6*S} v${0.9*S} a8 8 0 0 1 -8 8 h${-1.6*S+16} a8 8 0 0 1 -8 -8z" fill="#fff" stroke="#1E2A47" stroke-width="1.6"/>`; // chair
-    s+="</g>";
-    s+=`<rect x="${X(so.x)}" y="${Y(so.y)}" width="${so.w*S}" height="${so.h*S}" rx="8" ${fs} ${hit("sofa")?'fill-opacity=".55"':''}/>`;
-    s+=`<rect x="${X(so.x+0.75)}" y="${Y(so.y+0.4)}" width="${1.6*S}" height="${2.8*S}" rx="5" fill="none" stroke="#1E2A47" stroke-opacity=".5" stroke-width="1.4"/>`;
-    s+=`<rect x="${X(so.x+0.75)}" y="${Y(so.y+3.4)}" width="${1.6*S}" height="${2.8*S}" rx="5" fill="none" stroke="#1E2A47" stroke-opacity=".5" stroke-width="1.4"/>`;
-    s+=`<rect x="${X(tv.x)}" y="${Y(tv.y)}" width="${tv.w*S}" height="${tv.h*S}" rx="3" ${fs}/>`;
-    s+=`<rect x="${X(tv.x+1.1)}" y="${Y(tv.y+0.15)}" width="${3*S}" height="${0.22*S}" rx="2" fill="#1E2A47"/>`;
-    // plant (navy line art, no green)
-    const px=X(1.3),py=Y(12.7); s+=`<g stroke="#1E2A47" stroke-width="1.5" fill="#fff">`;
-    for(let i=0;i<8;i++){const a=i*Math.PI/4;s+=`<ellipse cx="${px+Math.cos(a)*14}" cy="${py+Math.sin(a)*14}" rx="11" ry="5" transform="rotate(${i*45} ${px+Math.cos(a)*14} ${py+Math.sin(a)*14})"/>`;}
-    s+=`<circle cx="${px}" cy="${py}" r="6"/></g>`;
-    // walls
-    s+=`<path d="M${X(0)} ${Y(0)} H${X(W)} V${Y(D)} H${X(0)} Z" fill="none" stroke="#1E2A47" stroke-width="10" stroke-linejoin="round"/>`;
-    // door gap top-left
-    s+=`<line x1="${X(0.8)}" y1="${Y(0)}" x2="${X(3.6)}" y2="${Y(0)}" stroke="${floorFill}" stroke-width="12"/>`;
-    s+=`<path d="M${X(0.8)} ${Y(0)} L${X(0.8)} ${Y(2.8)} A${2.8*S} ${2.8*S} 0 0 0 ${X(3.6)} ${Y(0)}" fill="none" stroke="#1E2A47" stroke-opacity=".45" stroke-width="1.4"/>`;
-    // window
-    s+=`<rect x="${X(W)-6}" y="${Y(WIN[0])}" width="12" height="${(WIN[1]-WIN[0])*S}" fill="#DCEAF6" stroke="#1E2A47" stroke-width="2"/>`;
-    s+=`<line x1="${X(W)}" y1="${Y(WIN[0])}" x2="${X(W)}" y2="${Y(WIN[1])}" stroke="#1E2A47" stroke-width="1"/>`;
-    // window label
-    s+=`<text x="${X(W)+18}" y="${Y(6.4)}" font-size="16" font-weight="700" fill="#1E2A47">${dirLabel}</text><text x="${X(W)+18}" y="${Y(6.4)+19}" font-size="16" font-weight="700" fill="#1E2A47">window</text>`;
-    // trees outside
-    if(o.sur==="trees"){ for(const ty of [1.6,10.2,12.6]){ s+=`<g transform="translate(${X(W)+44},${Y(ty)})"><circle r="20" fill="#B8D4EC" fill-opacity=".55" stroke="#1E2A47" stroke-width="1.5"/><circle r="3" fill="#1E2A47"/></g>`;} s+=`<text x="${X(W)+72}" y="${Y(11.5)}" font-size="12" font-weight="700" fill="#5B6683">trees</text>`; }
-    // north arrow
-    const nUp=o.dir==="east"; const nx=X(W)+50, ny=Y(13.1)-(o.sur==="trees"?0:0);
-    if(o.sur!=="trees"){ s+=`<g transform="translate(${nx},${ny}) rotate(${nUp?0:180})"><path d="M0 -16 L7 6 L0 2 L-7 6Z" fill="#1E2A47"/></g><text x="${nx}" y="${ny+(nUp?-22:30)}" text-anchor="middle" font-size="12" font-weight="800" fill="#1E2A47">N</text>`; }
-    // sun marker outside window when sun up on that side
-    if(r.alt>0 && Math.abs(r.inc)<90){ const sy=Y(7)+Math.sin(r.inc*Math.PI/180)*170; s+=`<g transform="translate(${X(W)+150},${Math.max(Y(0)+10,Math.min(Y(D)-10,sy))})"><circle r="11" fill="#F2C14E" stroke="#1E2A47" stroke-width="1.5"/></g>`; }
-    // hit badges
-    const badge=(cx,cy,txt)=>`<g transform="translate(${cx},${cy})"><rect x="-4" y="-15" width="${txt.length*7.6+30}" height="26" rx="13" fill="#1E2A47"/><circle cx="10" cy="-2" r="6" fill="#F2C14E"/><text x="22" y="3" font-size="13" font-weight="700" fill="#fff">${txt}</text></g>`;
-    if(hit("desk")) s+=badge(Math.min(X(d.x)-6, X(W)-190),Math.min(Y(d.y+d.h+1.95),Y(D)-10),"Sun on desk · glare");
-    if(hit("tv")) s+=badge(X(tv.x)+4,Y(tv.y-0.7),"Sun on TV · glare");
-    if(hit("sofa")) s+=badge(X(so.x+0.1),Y(so.y-0.6),"Sun on sofa");
-    if(r.blocked) s+=`<g transform="translate(${X(W)-190},${Y(7)})"><rect width="172" height="28" rx="14" fill="#fff" stroke="#1E2A47" stroke-width="1.5"/><text x="14" y="19" font-size="13" font-weight="700" fill="#1E2A47">Trees block low sun</text></g>`;
-    svg.innerHTML=s;
-  }
+/* ---------- formatting ---------- */
+function fmt(h){const hh=Math.floor(h), mm=Math.round((h-hh)*60); const ap=hh>=12?"PM":"AM"; const h12=hh%12===0?12:hh%12; return h12+":"+String(mm).padStart(2,"0")+" "+ap;}
+function fmtShort(h){const hh=Math.floor(h), mm=Math.round((h-hh)*60); const h12=hh%12===0?12:hh%12; return h12+(mm?":"+String(mm).padStart(2,"0"):"")+" "+(hh>=12?"PM":"AM");}
+function spans(list,test){const out=[];let s=null;list.forEach((x,i)=>{const on=test(x);if(on&&s===null)s=x.hour;if(s!==null&&(!on||i===list.length-1)){out.push([s,on?x.hour+0.25:x.hour]);s=null;}});return out;}
+function dur(h){const m=Math.round(h*60);if(!m)return "none";const hh=Math.floor(m/60),mm=m%60;return (hh?hh+" h":"")+(hh&&mm?" ":"")+(mm?mm+" min":"");}
+function spanText(sp){return sp.map(([a,b])=>fmtShort(a)+" to "+fmtShort(b)).join(", then ");}
+const C16=["north","north-northeast","northeast","east-northeast","east","east-southeast","southeast","south-southeast","south","south-southwest","southwest","west-southwest","west","west-northwest","northwest","north-northwest"];
+const compass=az=>C16[Math.round(((az%360)+360)%360/22.5)%16];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-  // ---------- UI ----------
-  const $=id=>document.getElementById(id);
-  let checklistScenario;
-  function show(name){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.dataset.screen===name));window.scrollTo(0,0);
-    if(name==="start"){
-      state.walk=0;
-      state.desk={...OBJ.desk};
-      checklistScenario=undefined;
-      if(!$("comparePanel").hidden) $("compareBtn").click();
-    }
-    renderAll();}
-  function setPressed(container,attr,val){container.querySelectorAll(`[data-${attr}]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset[attr]===val?"true":"false"));}
+/* ---------- sky colour by sun altitude ---------- */
+function mix(a,b,t){const pa=a.match(/\w\w/g).map(x=>parseInt(x,16)),pb=b.match(/\w\w/g).map(x=>parseInt(x,16));return "#"+pa.map((v,i)=>Math.round(v+(pb[i]-v)*t).toString(16).padStart(2,"0")).join("");}
+function sky(alt){
+  const stops=[[-8,"2C3646"],[-1,"5A5F78"],[3,"F1B98A"],[10,"F4D7B0"],[25,"DCE7EC"],[70,"E9F1F4"]];
+  if(alt<=stops[0][0])return "#"+stops[0][1];
+  for(let i=1;i<stops.length;i++)if(alt<=stops[i][0]){const[a0,c0]=stops[i-1],[a1,c1]=stops[i];return mix(c0,c1,(alt-a0)/(a1-a0));}
+  return "#"+stops[stops.length-1][1];
+}
 
-  function tipsFor(r,list){
-    const t=[]; const first=list.find(x=>x.direct);
-    if(r.light==="dark") t.push(["ambient","🌙","No daylight right now","The sun is down at this hour. You'd be relying on lamps and overhead lighting."]);
-    if(r.direct && r.hits.desk) t.push(["glare","🖥️","Screen glare likely at the desk","Direct sun lands on the desk around "+fmt(r.hour)+". Try turning the monitor so it sits sideways to the window, or plan for sheer curtains or blinds."]);
-    if(r.direct && r.hits.tv) t.push(["glare","📺","TV glare likely","Low sun reaches the TV wall at this hour, right when you might want to relax. Consider blackout curtains or an anti-glare spot for the TV."]);
-    if(r.direct && r.hits.sofa && !r.hits.tv) t.push(["glare","🛋️","Sun on the sofa","Bright and cozy, but strong sun can feel hot and fade fabric over time."]);
-    if(r.direct && state.season==="summer" && r.hour>=14) t.push(["heat","🌡️","Strong afternoon heat","Low western sun in a Dallas summer can warm the room fast. Ask about blinds, window film, or recent electric bills."]);
-    else if(r.direct && state.season==="summer" && !r.hits.desk && !r.hits.tv) t.push(["heat","🌡️","Warm, bright morning","Morning sun is gentler than afternoon sun, but the room may get warm by late morning in summer."]);
-    if(r.direct && state.season==="winter") t.push(["heat","☀️","Welcome winter warmth","Low winter sun reaches deeper into the room. Nice for warmth, but it can shine straight into your eyes."]);
-    if(!r.direct && r.light==="ambient") t.push(["ambient","💡","Soft ambient daylight",(r.blocked?"Trees block the low sun, so the room gets indirect light. ":"No direct sun reaches the room now, just soft, even light. ")+"Good for video calls without glare; you may want a lamp on cloudy days."]);
-    // tour tip
-    let tour;
-    if(!first) tour="This setup gets little or no direct sun. Visit on a bright day and ask whether the trees lose their leaves in winter.";
-    else if(r.direct) tour="On your next tour, visit "+betweenText(list)+" to see where the sun actually lands. Bring your laptop or phone to check screen glare.";
-    else tour="Your tour may not match daily life. If you'll use this room in the "+(first.hour<12?"morning":"afternoon")+", tour again around "+fmt(first.hour)+" when direct sun starts.";
-    t.push(["tour","📍","Follow-up tour tip",tour]);
-    return t.slice(0,3);
-  }
+/* ---------- state ---------- */
+const DEF_ROUTINE=[
+  {id:"work",label:"Work at the desk",item:"desk",on:true,from:9,to:17},
+  {id:"tv",label:"Watch TV",item:"tv",on:true,from:18,to:21},
+  {id:"sofa",label:"Relax on the sofa",item:"sofa",on:false,from:13,to:16}
+];
+function newListing(name,width,depth,winW,tall,bearing,floor,sur,src){
+  const room=geo(width,depth,winW,tall);
+  return {name,width,depth,winW,tall,bearing,floor,sur,src,room,items:layout(room)};
+}
+const DEF_LISTINGS=()=>[
+  newListing("Apartment A",12,14,6,false,250,1,"trees",{size:true,window:true,bearing:false,floor:true,sur:false}),
+  newListing("Apartment B",13,15,9,true,110,3,"clear",{size:true,window:true,bearing:false,floor:true,sur:true})
+];
+const S={bearing:90,sur:"clear",month:5,hour:9,tab:"room",items:layout(SAMPLE),
+  cmp:[{bearing:90,sur:"clear",month:5},{bearing:90,sur:"clear",month:11}],
+  routine:clone(DEF_ROUTINE),listings:DEF_LISTINGS(),tourSrc:"sample",
+  guide:{g1:false,g2:false,g3:false}};
+try{
+  const saved=JSON.parse(localStorage.getItem("nla-v2")||"null");
+  if(saved&&saved.routine&&saved.listings){S.routine=saved.routine;S.listings=saved.listings.map(l=>{const n=newListing(l.name,l.width,l.depth,l.winW,l.tall,l.bearing,l.floor,l.sur,l.src);if(l.items)n.items=l.items;return n;});}
+}catch(e){}
+function save(){try{localStorage.setItem("nla-v2",JSON.stringify({routine:S.routine,listings:S.listings}));}catch(e){}}
+function sampleScenario(){return {bearing:S.bearing,sur:S.sur,floor:0,month:S.month,room:SAMPLE,items:S.items};}
+function listingScenario(i,month){const l=S.listings[i];return {bearing:l.bearing,sur:l.sur,floor:l.floor,month:month==null?S.month:month,room:l.room,items:l.items};}
 
-  function renderRoom(){
-    const r=analyze(state.hour), list=dayList();
-    const deskFocused = $("mainRoom").contains(document.activeElement);
-    drawRoom($("mainRoom"),r);
-    if(deskFocused) $("mainRoom").querySelector("[data-desk]").focus({preventScroll:true});
-    const deskMessage = r.hits.desk ? "Possible screen glare: direct sun reaches the desk."
-      : r.direct ? "Direct sun is in the room, but it misses the desk here."
-      : "No direct sun reaches the desk at this hour.";
-    if($("deskFeedback").textContent !== deskMessage) $("deskFeedback").textContent = deskMessage;
-    if(!$("comparePanel").hidden) renderComparison();
-    $("bigTime").textContent=fmt(state.hour);
-    const st=$("stateText"); st.className="state"+(r.direct?" direct":"");
-    st.textContent=r.light==="dark"?"No daylight":r.direct?"Direct sunlight":"Ambient daylight";
-    $("sunPos").textContent=r.alt<=0?"Sun is below the horizon":"Sun angle at "+fmt(r.hour)+": "+Math.round(r.alt)+"° above the horizon ("+compass(r.az)+")";
-    $("hour").value=state.hour;
-    const tl=$("timeline"); tl.innerHTML="";
-    list.forEach(x=>{const b=document.createElement("button");b.className="tl "+x.light+(x.hour===state.hour?" sel":"");b.dataset.h=x.hour;b.innerHTML=fmtShort(x.hour)+"<small>"+(x.direct?"sun":x.light==="dark"?"dark":"soft")+"</small>";b.setAttribute("aria-label",fmt(x.hour)+": "+x.light);b.onclick=()=>{state.hour=x.hour;syncWalkthrough();renderRoom();tl.querySelector('[data-h="'+x.hour+'"]').focus();};tl.appendChild(b);});
-    const dh=list.filter(x=>x.direct).length;
-    $("sumHours").textContent=rangeText(list);
-    $("sumSub").textContent=dh+" hour"+(dh===1?"":"s")+" · "+state.dir+" window · "+state.season+" · "+(state.sur==="clear"?"clear":"tree-shaded");
-    $("tips").innerHTML=tipsFor(r,list).map(([c,i,b,p])=>`<div class="tip ${c}"><div class="ti">${i}</div><div><b>${b}</b><p>${p}</p></div></div>`).join("");
-    setPressed($("seasonSeg"),"season",state.season); setPressed($("dirSeg"),"dir",state.dir); setPressed($("surSeg"),"sur",state.sur);
-    // coach
-    const coach=$("coachRoom");
-    if(state.walk===2){coach.classList.add("show");$("coachStep").textContent="Walkthrough · Step 2 of 4";$("coachMsg").textContent="9 AM, summer: try moving the desk to see how glare changes. Next, slide to 3 PM.";$("coachNext").textContent="Go to 3 PM →";}
-    else if(state.walk===3){coach.classList.add("show");$("coachStep").textContent="Walkthrough · Step 3 of 4";$("coachMsg").textContent="3 PM, same room: no direct sun, just ambient daylight. Now build a tour plan.";$("coachNext").textContent="Build tour plan →";}
-    else coach.classList.remove("show");
-    if ((state.walk===2 && state.hour!==9) || (state.walk===3 && state.hour!==15)) coach.classList.remove("show");
-  }
-  function renderComparison(){
-    $("compareContext").textContent = fmt(state.hour)+" · "+state.dir+" window · "+(state.sur==="clear"?"clear surroundings":"tree-shaded")+" · same desk position";
-    for(const season of ["summer","winter"]){
-      const options={...state,season};
-      const result=analyze(state.hour,options);
-      drawRoom($(season+"Room"),result,options);
-      const light=result.direct?"Direct sunlight":result.light==="ambient"?"Ambient daylight":"No daylight";
-      const angle=result.alt>0 ? Math.round(result.alt)+"° above the horizon" : "Sun below the horizon";
-      $(season+"Caption").textContent=light+" · "+angle+" · "+(result.hits.desk?"Desk glare possible":"No desk glare flagged");
-    }
-  }
-
-  function moveDesk(x,y){
-    const desk=state.desk;
-    desk.x=Math.max(0.25,Math.min(W-desk.w-0.25,x));
-    desk.y=Math.max(0.25,Math.min(D-desk.h-0.25,y));
-    renderRoom();
-  }
-
-  const roomDiagram=$("mainRoom");
-  const diagramPoint=event=>{
-    return new DOMPoint(event.clientX,event.clientY).matrixTransform(roomDiagram.getScreenCTM().inverse());
-  };
-  let deskDrag;
-  roomDiagram.addEventListener("pointerdown",event=>{
-    if(deskDrag || event.button!==0 || !event.target.closest("[data-desk]")) return;
-    const point=diagramPoint(event);
-    deskDrag={id:event.pointerId,x:point.x/S-state.desk.x,y:point.y/S-state.desk.y};
-    roomDiagram.setPointerCapture(event.pointerId);
+/* ---------- routine maths ---------- */
+function routineDay(o){
+  const list=day(o);
+  return S.routine.filter(a=>a.on).map(a=>{
+    const inWin=list.filter(x=>x.hour>=a.from&&x.hour<a.to);
+    const sp=spans(inWin,x=>x.direct&&x.hits[a.item]);
+    const glare=inWin.filter(x=>x.direct&&x.hits[a.item]).length*0.25;
+    const dark=inWin.filter(x=>x.light==="dark").length*0.25;
+    return {a,sp,glare,dark,len:a.to-a.from};
   });
-  roomDiagram.addEventListener("pointermove",event=>{
-    if(deskDrag?.id!==event.pointerId) return;
-    const point=diagramPoint(event);
-    moveDesk(point.x/S-deskDrag.x,point.y/S-deskDrag.y);
+}
+function routineYear(o){
+  let total=0,worst={m:0,h:0},months=0,heat=0;
+  for(let m=0;m<12;m++){
+    const oo={...o,month:m};
+    const g=routineDay(oo).reduce((s,x)=>s+x.glare,0);
+    total+=g; if(g>worst.h)worst={m,h:g}; if(g>0)months++;
+    if(m>=5&&m<=7) heat+=day(oo).filter(x=>x.direct&&x.hour>=14).length*0.25;
+  }
+  const allSun=[...Array(12).keys()].reduce((s,m)=>s+day({...o,month:m}).filter(x=>x.direct).length*0.25,0);
+  return {avg:total/12,worst,months,heat:heat/3,sun:allSun/12};
+}
+
+/* ---------- drawing ---------- */
+function drawPlan(svg,r,o,interactive){
+  const id=svg.id, g=o.room, items=o.items;
+  const K=Math.min(500/g.depth,392/g.width), OX=36, OY=Math.max(20,(448-g.width*K)/2);
+  svg._geo={K,OX,OY};
+  const X=x=>OX+x*K, Y=y=>OY+y*K;
+  const floor=r.light==="dark"?"#C9CFD8":"#FAFBF9";
+  const ambOp=r.light==="dark"?0:(0.18+0.5*r.amb);
+  let s=`<defs><clipPath id="c-${id}"><rect x="${X(0)}" y="${Y(0)}" width="${g.depth*K}" height="${g.width*K}"/></clipPath>
+    <linearGradient id="a-${id}" x1="1" x2="0" y1="0" y2="0"><stop offset="0" stop-color="#9FC3D8" stop-opacity="${ambOp.toFixed(2)}"/><stop offset="1" stop-color="#CFE0EA" stop-opacity="${(ambOp*.35).toFixed(2)}"/></linearGradient>
+    <pattern id="g-${id}" width="${K}" height="${K}" patternUnits="userSpaceOnUse" x="${X(0)}" y="${Y(0)}"><path d="M${K} 0V${K}H0" fill="none" stroke="#1F2A33" stroke-opacity=".06"/></pattern></defs>`;
+  s+=`<rect x="${X(0)}" y="${Y(0)}" width="${g.depth*K}" height="${g.width*K}" fill="${floor}"/>`;
+  s+=`<rect x="${X(0)}" y="${Y(0)}" width="${g.depth*K}" height="${g.width*K}" fill="url(#a-${id})"/>`;
+  s+=`<rect x="${X(0)}" y="${Y(0)}" width="${g.depth*K}" height="${g.width*K}" fill="url(#g-${id})"/>`;
+  const rr=Math.min(g.depth,g.width)*0.085;
+  s+=`<circle cx="${X(g.depth*0.48)}" cy="${Y(g.width*0.56)}" r="${rr*K}" fill="#FAFBF9" fill-opacity=".7" stroke="#1F2A33" stroke-opacity=".5" stroke-width="1.4"/>`;
+  if(r.direct){
+    const f=beam(r,0,g), pts=a=>a.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ");
+    const shaft=[[g.depth,g.win[0]],[g.depth,g.win[1]],f[2],f[3]];
+    s+=`<g clip-path="url(#c-${id})"><polygon points="${pts(shaft)}" fill="#FFF1CC" fill-opacity=".6"/><polygon points="${pts(f)}" fill="#F5A524" fill-opacity=".55" stroke="#C97C00" stroke-width="1.5"/></g>`;
+  }
+  const hit=k=>r.direct&&r.hits[k];
+  const grp=(k,inner,label)=>interactive?`<g data-item="${k}" tabindex="0" role="button" aria-label="${label}${hit(k)?", in the sun":""}. Use arrow keys to move.">${inner}</g>`:`<g>${inner}</g>`;
+  const body=(it,k,rx)=>`<rect class="body" x="${X(it.x)}" y="${Y(it.y)}" width="${it.w*K}" height="${it.h*K}" rx="${rx}" fill="${hit(k)?"#FCE3A8":"#FFFFFF"}" stroke="#1F2A33" stroke-width="2"/>`;
+  const d=items.desk, so=items.sofa, tv=items.tv;
+  s+=grp("desk",body(d,"desk",3)+`<rect x="${X(d.x+d.w/2-0.7)}" y="${Y(d.y+0.4)}" width="${1.4*K}" height="${0.26*K}" rx="1.5" fill="#1F2A33"/><rect x="${X(d.x+d.w/2-0.65)}" y="${Y(d.y+d.h+0.3)}" width="${1.3*K}" height="${1.1*K}" rx="6" fill="#fff" stroke="#1F2A33" stroke-width="1.6"/><text x="${X(d.x+d.w/2)}" y="${Y(d.y+d.h-0.45)}" text-anchor="middle" font-size="12" font-weight="600" fill="#1F2A33">Desk</text>`,"Desk");
+  s+=grp("sofa",body(so,"sofa",7)+`<rect x="${X(so.x+0.8)}" y="${Y(so.y+0.35)}" width="${1.6*K}" height="${Math.max(0.5,so.h/2-0.5)*K}" rx="4" fill="none" stroke="#1F2A33" stroke-opacity=".45" stroke-width="1.3"/><rect x="${X(so.x+0.8)}" y="${Y(so.y+so.h/2+0.15)}" width="${1.6*K}" height="${Math.max(0.5,so.h/2-0.5)*K}" rx="4" fill="none" stroke="#1F2A33" stroke-opacity=".45" stroke-width="1.3"/><text x="${X(so.x+so.w/2+0.2)}" y="${Y(so.y+so.h/2)+4}" text-anchor="middle" font-size="12" font-weight="600" fill="#1F2A33" transform="rotate(-90 ${X(so.x+so.w/2+0.2)} ${Y(so.y+so.h/2)})">Sofa</text>`,"Sofa");
+  s+=grp("tv",body(tv,"tv",2)+`<rect x="${X(tv.x+tv.w*0.2)}" y="${Y(tv.y+0.12)}" width="${tv.w*0.6*K}" height="${0.24*K}" rx="1.5" fill="#1F2A33"/><text x="${X(tv.x+tv.w/2)}" y="${Y(tv.y+tv.h)-3}" text-anchor="middle" font-size="11" font-weight="600" fill="#1F2A33">TV</text>`,"TV");
+  for(const k of ["desk","tv","sofa"]) if(hit(k)){const it=items[k]; s+=`<g transform="translate(${X(it.x+it.w)-4},${Y(it.y)+4})" aria-hidden="true"><circle r="11" fill="#F5A524" stroke="#1F2A33" stroke-width="1.5"/><g stroke="#1F2A33" stroke-width="1.5" stroke-linecap="round"><path d="M0 -5v-2M0 5v2M-5 0h-2M5 0h2"/></g><circle r="3" fill="#1F2A33"/></g>`;}
+  // walls, door, window
+  s+=`<path d="M${X(0)} ${Y(0)}H${X(g.depth)}V${Y(g.width)}H${X(0)}Z" fill="none" stroke="#1F2A33" stroke-width="9" stroke-linejoin="miter"/>`;
+  s+=`<line x1="${X(0.7)}" y1="${Y(0)}" x2="${X(3.5)}" y2="${Y(0)}" stroke="${floor}" stroke-width="11"/>`;
+  s+=`<path d="M${X(0.7)} ${Y(0)}V${Y(2.8)}A${2.8*K} ${2.8*K} 0 0 0 ${X(3.5)} ${Y(0)}" fill="none" stroke="#1F2A33" stroke-opacity=".4" stroke-width="1.3"/>`;
+  s+=`<rect x="${X(g.depth)-5}" y="${Y(g.win[0])}" width="10" height="${(g.win[1]-g.win[0])*K}" fill="${g.sill<1?"#9FC3D8":"#CFE0EA"}" stroke="#1F2A33" stroke-width="2"/>`;
+  // dimensions
+  s+=`<text x="${X(g.depth/2)}" y="${Y(0)-9}" text-anchor="middle" font-size="11" fill="#5E6E7A">${g.depth} ft deep</text>`;
+  s+=`<text x="${X(0)-12}" y="${Y(g.width/2)}" text-anchor="middle" font-size="11" fill="#5E6E7A" transform="rotate(-90 ${X(0)-12} ${Y(g.width/2)})">${g.width} ft wide</text>`;
+  // outside
+  const ox=X(g.depth)+18;
+  if(o.sur==="trees") for(const t of [0.08,0.32,0.8]) s+=`<g transform="translate(${ox+34},${Y(g.width*t)})" aria-hidden="true"><circle r="21" fill="#9DB7A5" fill-opacity=".55" stroke="#1F2A33" stroke-width="1.4"/><circle r="2.6" fill="#1F2A33"/></g>`;
+  if(o.sur==="building") s+=`<rect x="${ox+112}" y="${Y(0)}" width="40" height="${g.width*K}" fill="#B9C2C8" stroke="#1F2A33" stroke-width="1.4" aria-hidden="true"/><text x="${ox+132}" y="${Y(g.width/2)}" text-anchor="middle" font-size="11" fill="#1F2A33" transform="rotate(-90 ${ox+132} ${Y(g.width/2)})">Building</text>`;
+  const rot=-o.bearing+90, cx=X(g.depth)+100, cy=Y(g.width)-26;
+  s+=`<g transform="translate(${cx},${cy})" aria-hidden="true"><circle r="20" fill="#FAFBF9" fill-opacity=".6" stroke="#1F2A33" stroke-opacity=".35"/><g transform="rotate(${rot})"><path d="M0 -17 L5 3 L0 0 L-5 3Z" fill="#1F2A33"/></g><text x="${(Math.sin(rot*Math.PI/180)*30).toFixed(1)}" y="${(-Math.cos(rot*Math.PI/180)*30+4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#1F2A33">N</text></g>`;
+  const dirWord=compass(o.bearing);
+  const dw=dirWord.split("-"); const l1=dw.length>1?cap(dw[0])+"-":cap(dw[0]), l2=dw.length>1?dw[1]+" window":"window";
+  s+=`<text x="${ox}" y="${Y(g.width/2)-12}" font-size="15" font-weight="700" fill="#1F2A33">${l1}</text><text x="${ox}" y="${Y(g.width/2)+6}" font-size="${dw.length>1?15:13}" font-weight="${dw.length>1?700:400}" fill="#1F2A33">${l2}</text><text x="${ox}" y="${Y(g.width/2)+24}" font-size="13" fill="#5E6E7A">${Math.round(o.bearing)}°</text>`;
+  if(r.alt>0 && Math.abs(r.inc)<95){const sy=Math.max(Y(0)+12,Math.min(Y(g.width)-95,Y(g.width/2)+Math.sin(r.inc*Math.PI/180)*190)); const sx=X(g.depth)+70+(1-Math.min(r.alt,60)/60)*50;
+    s+=`<g transform="translate(${sx},${sy})" aria-hidden="true"><circle r="13" fill="#F5A524" stroke="#1F2A33" stroke-width="1.5"/></g>`;}
+  if(r.blocked) s+=`<g transform="translate(${X(g.depth)-186},${Y(g.width/2)-16})"><rect width="176" height="30" rx="15" fill="#FAFBF9" stroke="#1F2A33" stroke-width="1.5"/><text x="88" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#1F2A33">${o.sur==="trees"?"Trees":"Building"} block low sun</text></g>`;
+  svg.innerHTML=s;
+}
+function drawGauge(alt){
+  const g=document.getElementById("gauge"); const a=Math.max(0,Math.min(90,alt));
+  const R=40,cx=46,cy=50, rad=a*Math.PI/180;
+  const sx=cx+R*Math.cos(Math.PI-rad), sy=cy-R*Math.sin(rad);
+  g.innerHTML=`<path d="M${cx-R} ${cy}A${R} ${R} 0 0 1 ${cx} ${cy-R}" fill="none" stroke="#C3CCCA" stroke-width="2"/>
+  <line x1="${cx-R-4}" y1="${cy}" x2="${cx+6}" y2="${cy}" stroke="#1F2A33" stroke-width="2"/>
+  ${alt>0?`<path d="M${cx} ${cy}L${cx-R} ${cy}A${R} ${R} 0 0 1 ${sx.toFixed(1)} ${sy.toFixed(1)}Z" fill="#FCE3A8"/><line x1="${cx}" y1="${cy}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#C97C00" stroke-width="2" stroke-dasharray="3 3"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="7" fill="#F5A524" stroke="#1F2A33" stroke-width="1.5"/>`:`<circle cx="${cx-R+6}" cy="${cy+2}" r="6" fill="#5A5F78"/>`}
+  <rect x="${cx}" y="${cy-30}" width="5" height="30" fill="#1F2A33"/>`;
+}
+
+/* ---------- dragging (any interactive plan) ---------- */
+function makeDraggable(svg,getItems,onMove){
+  let drag=null;
+  const pt=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  const feet=p=>({x:(p.x-svg._geo.OX)/svg._geo.K,y:(p.y-svg._geo.OY)/svg._geo.K});
+  svg.addEventListener("pointerdown",e=>{const g=e.target.closest("[data-item]");if(!g||e.button!==0)return;const k=g.dataset.item,f=feet(pt(e)),it=getItems().items[k];drag={k,id:e.pointerId,dx:f.x-it.x,dy:f.y-it.y};svg.setPointerCapture(e.pointerId);e.preventDefault();});
+  svg.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const f=feet(pt(e));place(drag.k,f.x-drag.dx,f.y-drag.dy);});
+  svg.addEventListener("lostpointercapture",()=>{drag=null;});
+  svg.addEventListener("keydown",e=>{const g=e.target.closest("[data-item]");if(!g)return;const d={ArrowLeft:[-.5,0],ArrowRight:[.5,0],ArrowUp:[0,-.5],ArrowDown:[0,.5]}[e.key];if(!d)return;e.preventDefault();const it=getItems().items[g.dataset.item];place(g.dataset.item,it.x+d[0],it.y+d[1]);});
+  function place(k,x,y){const sc=getItems(),it=sc.items[k],g=sc.room;it.x=Math.max(0.2,Math.min(g.depth-it.w-0.2,x));it.y=Math.max(0.2,Math.min(g.width-it.h-0.2,y));onMove(k);
+    const el=svg.querySelector(`[data-item="${k}"]`);if(el&&document.activeElement!==el)el.focus({preventScroll:true});}
+}
+function refocus(svg,key){if(!key)return;const el=svg.querySelector(`[data-item="${key}"]`);if(el)el.focus({preventScroll:true});}
+
+/* ---------- Room view ---------- */
+const $=id=>document.getElementById(id);
+function adviceFor(r,o){
+  if(r.light==="dark")return ["night","The sun is down. You'd be using lamps or overhead lights in here now."];
+  if(r.direct&&r.hits.desk)return ["","Sun lands on the desk now, so expect glare on a laptop or monitor. Try dragging the desk outside the yellow patch, or turn the screen side-on to the window."];
+  if(r.direct&&r.hits.tv)return ["","Sun reaches the TV. The screen will be hard to see unless the blinds are closed."];
+  const summer=o.month>=4&&o.month<=8, westish=o.bearing>=150&&o.bearing<=320;
+  if(r.direct&&summer&&westish&&r.hour>=14)return ["","Strong afternoon sun in a Dallas summer can heat this room quickly. Ask about blinds, window film or recent electric bills."];
+  if(r.direct&&r.hits.sofa)return ["","Sun on the sofa. Pleasant in winter, warm in summer, and it can fade fabric over time."];
+  if(r.direct)return ["","Direct sun is in the room but misses the desk, TV and sofa. A bright spot without screen glare."];
+  if(r.blocked)return ["calm","Something outside blocks the low sun, so the room gets soft, indirect light."];
+  return ["calm","Soft, even daylight with no direct sun. Good for video calls; you might want a lamp on cloudy days."];
+}
+function confHTML(o){
+  const rd=routineDay(o);
+  if(!rd.length)return `<li class="ok">Turn on an activity in My routine to see conflicts.</li>`;
+  return rd.map(x=>{const nm=x.a.label;
+    if(x.glare)return `<li>${esc(nm)}: sun on the ${x.a.item==="tv"?"TV":x.a.item} ${spanText(x.sp)}</li>`;
+    if(x.dark>=x.len-0.01)return `<li class="ok">${esc(nm)}: no glare, but it's dark by then</li>`;
+    return `<li class="ok">${esc(nm)}: no glare</li>`;}).join("");
+}
+let deskWasHit=false, dragged=false;
+function renderRoom(){
+  const o=sampleScenario(), r=analyze(o,S.hour), list=day(o);
+  const focusKey=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.item:null;
+  drawPlan($("plan"),r,o,true); refocus($("plan"),focusKey);
+  $("stage").style.backgroundColor=sky(r.alt);
+  $("clock").textContent=fmt(S.hour);
+  const st={direct:["Direct sun","var(--sun)"],ambient:["Ambient daylight","var(--ambient)"],dark:["After dark","var(--night)"]}[r.light];
+  $("stateText").textContent=st[0]; $("stateSwatch").style.background=st[1];
+  drawGauge(r.alt);
+  if(r.alt<=0){$("sunAngle").textContent="Below the horizon";$("sunWhy").textContent="No sun to reach the window.";}
+  else{$("sunAngle").textContent=Math.round(r.alt)+"° high, in the "+compass(r.az).replace(/^(north|south|east|west)-/,"");
+    $("sunWhy").textContent=r.alt<25?"A low sun shines deep into a room when it faces the window.":r.alt>55?"A high sun stays near the window, so the patch on the floor is short.":"A middle-height sun lands a few feet into the room.";}
+  $("hits").innerHTML=Object.keys(S.items).map(k=>{const on=r.direct&&r.hits[k];return `<li><span>${S.items[k].name}</span><span class="tag ${on?"on":"off"}">${on?"In the sun":"Out of the sun"}</span></li>`;}).join("");
+  const [cls,txt]=adviceFor(r,o); const adv=$("advice"); adv.className="advice "+cls; adv.textContent=txt;
+  $("conf").innerHTML=confHTML(o);
+  const sp=spans(list,x=>x.direct); const tot=list.filter(x=>x.direct).length*0.25;
+  $("total").textContent=sp.length?spanText(sp)+" ("+dur(tot)+")":"None. The room only gets ambient daylight.";
+  $("daystrip").innerHTML=list.map(x=>`<i class="${x.direct&&x.hits.desk?"desk":x.light}"></i>`).join("");
+  $("needle").style.left=((S.hour-5)/16*100)+"%";
+  $("time").value=S.hour; $("time").setAttribute("aria-valuetext",fmt(S.hour)+", "+st[0]);
+  $("rbands").innerHTML=S.routine.filter(a=>a.on).map(a=>`<div class="rband"><span style="left:${(a.from-5)/16*100}%;width:${(a.to-a.from)/16*100}%">${esc(a.label)}</span></div>`).join("");
+  if(deskWasHit&&!(r.direct&&r.hits.desk)&&r.direct&&dragged)tick("g2");
+  deskWasHit=r.direct&&!!r.hits.desk;
+}
+function tick(k){if(!S.guide[k]){S.guide[k]=true;$(k).classList.add("done");}}
+makeDraggable($("plan"),sampleScenario,k=>{if(k==="desk")dragged=true;renderRoom();});
+$("resetFurniture").onclick=()=>{S.items=layout(SAMPLE);dragged=false;renderAll();};
+
+/* time + play */
+$("time").addEventListener("input",e=>{S.hour=+e.target.value;tick("g1");renderRoom();});
+let timer=null;
+const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function stop(){clearInterval(timer);timer=null;$("playIcon").innerHTML='<path d="M4 2 L14 8 L4 14Z" fill="#1F2A33"/>';$("play").setAttribute("aria-label","Play the day");}
+$("play").onclick=()=>{
+  if(timer){stop();return;}
+  tick("g1"); if(S.hour>=21)S.hour=5;
+  $("playIcon").innerHTML='<rect x="3" y="2" width="3.5" height="12" fill="#1F2A33"/><rect x="9.5" y="2" width="3.5" height="12" fill="#1F2A33"/>';$("play").setAttribute("aria-label","Pause");
+  timer=setInterval(()=>{S.hour=Math.min(21,S.hour+(reduce?1:0.25));renderRoom();if(S.hour>=21)stop();},reduce?700:140);
+};
+
+/* routine editor (rendered in two places) */
+const TIMES=[];for(let h=5;h<=21;h+=0.5)TIMES.push(h);
+function routineHTML(){
+  return `<h2>My routine</h2><p class="sub">When do you use this room? Glare only counts during these times.</p>`+
+  S.routine.map((a,i)=>`<div class="rrow${a.on?"":" off"}"><label class="act"><input type="checkbox" data-r="${i}" data-k="on"${a.on?" checked":""}>${esc(a.label)}</label>
+    <select data-r="${i}" data-k="from" aria-label="${esc(a.label)} from">${TIMES.slice(0,-1).map(t=>`<option value="${t}"${t===a.from?" selected":""}>${fmtShort(t)}</option>`).join("")}</select>
+    <span class="to">to</span>
+    <select data-r="${i}" data-k="to" aria-label="${esc(a.label)} until">${TIMES.slice(1).map(t=>`<option value="${t}"${t===a.to?" selected":""}>${fmtShort(t)}</option>`).join("")}</select></div>`).join("");
+}
+function renderRoutine(){["routineRoom","routineListings"].forEach(id=>{$(id).innerHTML=routineHTML();});}
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.r==null)return;const a=S.routine[+t.dataset.r];
+  if(t.dataset.k==="on")a.on=t.checked;else{a[t.dataset.k]=+t.value;if(a.to<=a.from){if(t.dataset.k==="from")a.to=Math.min(21,a.from+0.5);else a.from=Math.max(5,a.to-0.5);}}
+  save();renderRoutine();renderAll();});
+
+/* scenario sentence */
+const monthOpts=sel=>MONTHS.map((m,i)=>`<option value="${i}"${i===S.month?" selected":""}>${m}</option>`).join("");
+$("month").innerHTML=monthOpts(); $("lmonth").innerHTML=monthOpts();
+function fitSelect(sel){const t=document.createElement("span");t.style.cssText="position:absolute;visibility:hidden;white-space:pre;font:inherit;font-weight:700;font-stretch:118%";t.textContent=sel.options[sel.selectedIndex].text;sel.parentNode.appendChild(t);sel.style.width=(t.getBoundingClientRect().width/parseFloat(getComputedStyle(sel).fontSize)+1.05)+"em";t.remove();}
+function onScenario(){S.bearing=+$("dir").value;S.sur=$("sur").value;S.month=+$("month").value;$("lmonth").value=S.month;
+  S.cmp[0]={bearing:S.bearing,sur:S.sur,month:S.month}; S.cmp[1]={bearing:S.bearing,sur:S.sur,month:S.month===11?5:(S.month+6)%12};
+  ["dir","sur","month"].forEach(i=>fitSelect($(i)));renderAll();}
+["dir","sur","month"].forEach(i=>$(i).addEventListener("change",onScenario));
+
+/* ---------- Compare months ---------- */
+const DIRS=[[0,"North"],[90,"East"],[180,"South"],[270,"West"]];
+function cmpControls(i){const c=S.cmp[i];
+  const opt=(arr,val)=>arr.map(([v,l])=>`<option value="${v}"${v==val?" selected":""}>${l}</option>`).join("");
+  return `<div class="cmp-controls">
+    <label>Month<select data-k="month">${opt(MONTHS.map((m,j)=>[j,m]),c.month)}</select></label>
+    <label>Window<select data-k="bearing">${opt(DIRS,c.bearing)}</select></label>
+    <label>Outside<select data-k="sur">${opt([["clear","Open view"],["trees","Tree-shaded"]],c.sur)}</select></label></div>
+    <div class="stage" id="cstage${i}"><svg class="plan" id="cplan${i}" viewBox="0 0 700 448" role="img"></svg></div><div class="cmp-cap" id="ccap${i}"></div>`;}
+function buildCompare(){[0,1].forEach(i=>{const el=$(i?"cmpB":"cmpA");el.innerHTML=cmpControls(i);
+  el.querySelectorAll("select").forEach(s=>s.addEventListener("change",()=>{const k=s.dataset.k;S.cmp[i][k]=k==="sur"?s.value:+s.value;renderCompare();}));});}
+function renderCompare(){
+  const res=[0,1].map(i=>{const o={...S.cmp[i],floor:0,room:SAMPLE,items:S.items};const r=analyze(o,S.hour);const l=day(o);return {o,r,l};});
+  res.forEach(({o,r,l},i)=>{
+    drawPlan($("cplan"+i),r,o,false); $("cstage"+i).style.backgroundColor=sky(r.alt);
+    $("cplan"+i).setAttribute("aria-label",`${MONTHS[o.month]}, ${compass(o.bearing)} window: ${r.light==="direct"?"direct sun":r.light==="dark"?"after dark":"ambient daylight"}`);
+    const on=Object.keys(S.items).filter(k=>r.direct&&r.hits[k]).map(k=>S.items[k].name);
+    const tot=l.filter(x=>x.direct).length*.25;
+    $("ccap"+i).innerHTML=`<b>${MONTHS[o.month]}, ${compass(o.bearing)} window, ${o.sur==="clear"?"open view":"tree-shaded"}</b>
+      <ul><li>${r.light==="direct"?"Direct sun":r.light==="dark"?"After dark":"Ambient daylight"} at ${fmt(S.hour)}</li>
+      <li>${r.alt>0?"Sun "+Math.round(r.alt)+"° high":"Sun below the horizon"}</li>
+      <li>${on.length?"In the sun: "+on.join(", "):"Furniture out of the sun"}</li>
+      <li>${tot?dur(tot)+" of direct sun that day":"No direct sun that day"}</li></ul>`;
   });
-  roomDiagram.addEventListener("lostpointercapture",()=>{deskDrag=undefined;});
-  roomDiagram.addEventListener("keydown",event=>{
-    if(!event.target.closest("[data-desk]")) return;
-    const offset={ArrowLeft:[-0.5,0],ArrowRight:[0.5,0],ArrowUp:[0,-0.5],ArrowDown:[0,0.5]}[event.key];
-    if(!offset) return;
-    event.preventDefault();
-    moveDesk(state.desk.x+offset[0],state.desk.y+offset[1]);
+  const [a,b]=res, da=a.r.direct&&a.r.hits.desk, db=b.r.direct&&b.r.hits.desk;
+  const same=a.o.bearing===b.o.bearing&&a.o.sur===b.o.sur;
+  const na=MONTHS[a.o.month]+(same?"":" (left)"), nb=MONTHS[b.o.month]+(same?"":" (right)");
+  const word=x=>x==="direct"?"direct sun":x==="dark"?"no daylight":"only ambient light";
+  let t;
+  if(da!==db)t=`The desk gets sun in ${da?na:nb} but not in ${da?nb:na} at ${fmt(S.hour)}. A spot that works in one setup can still get glare in the other.`;
+  else if(a.r.light!==b.r.light)t=`At ${fmt(S.hour)} the room has ${word(a.r.light)} on the left and ${word(b.r.light)} on the right.`;
+  else if(a.r.direct&&b.r.direct)t=`Both get direct sun at ${fmt(S.hour)}. The sun is ${Math.round(Math.abs(a.r.alt-b.r.alt))}° ${a.r.alt<b.r.alt?"lower on the left":"lower on the right"}, so that patch reaches farther into the room.`;
+  else t=`At ${fmt(S.hour)} both look about the same. Move the time to find where they differ.`;
+  $("diff").textContent=t;
+  $("ctime").value=S.hour; $("ctimeLabel").textContent=fmt(S.hour); $("cneedle").style.left=((S.hour-5)/16*100)+"%";
+}
+$("ctime").addEventListener("input",e=>{S.hour=+e.target.value;renderCompare();});
+
+/* ---------- Compare listings ---------- */
+const FLOORS=["Ground floor","2nd floor","3rd floor","4th floor or higher"];
+const OUTSIDE=[["clear","Open view"],["trees","Trees nearby"],["building","Building across"]];
+function dialSVG(b){const r=(b-90)*Math.PI/180;return `<svg class="dial" width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true"><circle r="19" fill="#FAFBF9" stroke="#1F2A33" stroke-width="1.5"/><text y="-9" text-anchor="middle" font-size="8" font-weight="700" fill="#1F2A33">N</text><line x1="0" y1="0" x2="${(Math.cos(r)*15).toFixed(1)}" y2="${(Math.sin(r)*15).toFixed(1)}" stroke="#C97C00" stroke-width="3" stroke-linecap="round"/><circle r="3" fill="#1F2A33"/></svg>`;}
+function srcBtn(i,k){const l=S.listings[i];return `<button class="src" data-l="${i}" data-src="${k}" aria-pressed="${l.src[k]}" title="Did this come from the listing or is it a guess?">${l.src[k]?"From listing":"My guess"}</button>`;}
+function buildListing(i){
+  const l=S.listings[i];
+  $("lcard"+i).innerHTML=`<label class="sr" for="lname${i}">Listing name</label><input class="lname" id="lname${i}" data-l="${i}" data-f="name" value="${esc(l.name)}" maxlength="40">
+  <fieldset class="facts"><legend class="sr">Details from the listing</legend>
+    <div class="fact"><span class="fl">Room size</span><span class="ctl"><input type="number" min="8" max="30" step="1" data-l="${i}" data-f="width" value="${l.width}" aria-label="Width along the window wall, feet"> ×
+      <input type="number" min="8" max="30" step="1" data-l="${i}" data-f="depth" value="${l.depth}" aria-label="Depth from the window, feet"> ft</span>${srcBtn(i,"size")}
+      <span class="help">Width along the window wall × depth, from the floor plan.</span></div>
+    <div class="fact"><span class="fl">Window</span><span class="ctl"><input type="number" min="2" max="29" step="1" data-l="${i}" data-f="winW" value="${l.winW}" aria-label="Window width, feet"> ft wide
+      <select data-l="${i}" data-f="tall" aria-label="Window type"><option value="0"${l.tall?"":" selected"}>Standard</option><option value="1"${l.tall?" selected":""}>Floor-to-ceiling</option></select></span>${srcBtn(i,"window")}
+      <span class="help">Count the panes in the listing photos; most are about 3 ft each.</span></div>
+    <div class="fact"><span class="fl">Window faces</span><span class="ctl" id="dialwrap${i}">${dialSVG(l.bearing)}<input type="range" min="0" max="359" step="5" data-l="${i}" data-f="bearing" value="${l.bearing}" aria-label="Window direction in degrees"><span id="bear${i}">${l.bearing}° ${compass(l.bearing)}</span></span>${srcBtn(i,"bearing")}
+      <span class="help">Find the building on a map's satellite view and line up the window wall.</span></div>
+    <div class="fact"><span class="fl">Floor</span><span class="ctl"><select data-l="${i}" data-f="floor" aria-label="Floor">${FLOORS.map((f,j)=>`<option value="${j}"${j===l.floor?" selected":""}>${f}</option>`).join("")}</select></span>${srcBtn(i,"floor")}
+      <span class="help">Unit numbers often give it away: 2B is usually on the 2nd floor.</span></div>
+    <div class="fact"><span class="fl">Outside</span><span class="ctl"><select data-l="${i}" data-f="sur" aria-label="What's outside the window">${OUTSIDE.map(([v,t])=>`<option value="${v}"${v===l.sur?" selected":""}>${t}</option>`).join("")}</select></span>${srcBtn(i,"sur")}
+      <span class="help">Look past the window in the photos, or use street view.</span></div>
+  </fieldset>
+  <p class="srcnote" id="srcnote${i}"></p>
+  <div class="stage" id="lstage${i}"><svg class="plan" id="lplan${i}" viewBox="0 0 700 448" aria-label="Floor plan of ${esc(l.name)}. The desk, sofa and TV can be moved."></svg></div>
+  <table class="metrics" id="lmet${i}"></table>`;
+  makeDraggable($("lplan"+i),()=>listingScenario(i),()=>{save();renderListings();});
+}
+function onListingInput(e){
+  const t=e.target, i=t.dataset.l; if(i==null)return; const l=S.listings[+i];
+  if(t.dataset.src){l.src[t.dataset.src]=!l.src[t.dataset.src];t.setAttribute("aria-pressed",l.src[t.dataset.src]);t.textContent=l.src[t.dataset.src]?"From listing":"My guess";save();renderListings();return;}
+  const f=t.dataset.f; if(!f)return;
+  if(f==="name"){l.name=t.value;save();renderVerdict();return;}
+  if(f==="sur")l.sur=t.value; else if(f==="tall")l.tall=t.value==="1"; else{const v=+t.value; if(!isFinite(v))return; l[f]=v;}
+  if(f==="width"||f==="depth"){l[f]=Math.max(8,Math.min(30,l[f]));}
+  if(["width","depth","winW","tall"].includes(f)){l.room=geo(l.width,l.depth,l.winW,l.tall);if(f!=="winW"&&f!=="tall")l.items=layout(l.room);}
+  if(f==="bearing"){$("bear"+i).textContent=l.bearing+"° "+compass(l.bearing);const w=$("dialwrap"+i);w.querySelector("svg").outerHTML=dialSVG(l.bearing);}
+  save();renderListings();
+}
+$("view-listings").addEventListener("input",e=>{if(e.target.dataset.l!=null&&e.target.type!=="checkbox")onListingInput(e);});
+$("view-listings").addEventListener("change",e=>{if(e.target.dataset.l!=null&&e.target.tagName==="SELECT")onListingInput(e);});
+$("view-listings").addEventListener("click",e=>{const b=e.target.closest("[data-src]");if(b)onListingInput({target:b});});
+let yearCache={};
+function yearFor(i){const l=S.listings[i];const key=JSON.stringify([l.width,l.depth,l.winW,l.tall,l.bearing,l.floor,l.sur,l.items,S.routine]);
+  if(!yearCache[i]||yearCache[i].key!==key)yearCache[i]={key,val:routineYear(listingScenario(i))};return yearCache[i].val;}
+function renderListings(){
+  const rows=[0,1].map(i=>{
+    const o=listingScenario(i), r=analyze(o,S.hour), l=day(o), rd=routineDay(o), y=yearFor(i);
+    const svg=$("lplan"+i); const fk=document.activeElement&&svg.contains(document.activeElement)?document.activeElement.dataset.item:null;
+    drawPlan(svg,r,o,true); refocus(svg,fk); $("lstage"+i).style.backgroundColor=sky(r.alt);
+    const n=Object.values(S.listings[i].src).filter(Boolean).length;
+    $("srcnote"+i).textContent=n===5?"All 5 details came from the listing.":`${n} of 5 details came from the listing. Check the ${Object.keys(S.listings[i].src).filter(k=>!S.listings[i].src[k]).map(k=>({size:"room size",window:"window",bearing:"direction",floor:"floor",sur:"view outside"}[k])).join(" and ")} in person.`;
+    const tot=l.filter(x=>x.direct).length*.25;
+    return {o,r,tot,rd,y,glareToday:rd.reduce((s,x)=>s+x.glare,0)};
   });
-  $("resetDesk").onclick=()=>moveDesk(OBJ.desk.x,OBJ.desk.y);
-  $("compareBtn").onclick=()=>{
-    const panel=$("comparePanel");
-    panel.hidden=!panel.hidden;
-    $("compareBtn").setAttribute("aria-expanded",String(!panel.hidden));
-    $("compareBtn").textContent=panel.hidden?"Compare seasons":"Hide comparison";
-    if(!panel.hidden){
-      renderComparison();
-      panel.scrollIntoView({block:"nearest"});
-    }
-  };
+  const metrics=[
+    ["At "+fmt(S.hour),x=>x.r.light==="direct"?(x.r.hits.desk?"Sun on the desk":"Direct sun"):x.r.light==="dark"?"After dark":"Ambient daylight",null],
+    ["Direct sun on this day",x=>dur(x.tot),x=>x.tot,"max"],
+    ["Glare during your routine, "+MONTHS[S.month],x=>x.rd.length?(x.glareToday?x.rd.filter(z=>z.glare).map(z=>z.a.label.replace(/^(Work at|Watch|Relax on) the /,"").replace(/^Watch /,"")+" "+dur(z.glare)).join(", "):"None"):"Set a routine",x=>x.glareToday,"min"],
+    ["Routine glare, year average",x=>x.y.avg?dur(x.y.avg)+" a day":"None",x=>x.y.avg,"min"],
+    ["Worst month for routine glare",x=>x.y.worst.h?MONTHS[x.y.worst.m]+", "+dur(x.y.worst.h)+" a day":"None",null],
+    ["Summer sun after 2 PM",x=>x.y.heat?dur(x.y.heat)+" a day":"None",x=>x.y.heat,"min"],
+    ["Direct sun, year average",x=>dur(x.y.sun)+" a day",x=>x.y.sun,"max"]
+  ];
+  [0,1].forEach(i=>{
+    $("lmet"+i).innerHTML=`<caption class="sr">Results for ${esc(S.listings[i].name)}</caption>`+metrics.map(([lab,f,v,better])=>{
+      let cls=""; if(v){const a=v(rows[i]),b=v(rows[1-i]); if(Math.abs(a-b)>0.2&&((better==="min"&&a<b)||(better==="max"&&a>b)))cls="better";}
+      return `<tr><th scope="row">${lab}</th><td class="${cls}">${f(rows[i])}</td></tr>`;}).join("");
+  });
+  S._rows=rows; renderVerdict();
+  $("ltime").value=S.hour; $("ltimeLabel").textContent=fmt(S.hour); $("lneedle").style.left=((S.hour-5)/16*100)+"%";
+}
+function renderVerdict(){
+  const rows=S._rows; if(!rows)return; const N=[0,1].map(i=>esc(S.listings[i].name||("Apartment "+"AB"[i])));
+  const ga=rows[0].y.avg, gb=rows[1].y.avg; let p=[];
+  if(!S.routine.some(a=>a.on))p.push("Turn on an activity in My routine to compare glare during the hours you'd use the room.");
+  else if(Math.abs(ga-gb)<0.1)p.push(ga<0.1?`Neither apartment puts sun on your furniture during your routine. Choose on other things, like how bright you want the room.`:`Both apartments get about the same glare during your routine, around ${dur(ga)} a day.`);
+  else{const w=ga<gb?0:1;const lo=Math.min(ga,gb);p.push(`<b>${N[w]}</b> fits your routine better: ${lo<0.05?"almost no glare":"about "+dur(lo)+" of glare a day on average"}, compared with ${dur(Math.max(ga,gb))} a day in ${N[1-w]}.`);
+    const worst=rows[1-w].y.worst; if(worst.h)p.push(`${N[1-w]} is worst in ${MONTHS[worst.m]}. Moving the furniture in its plan may help.`);}
+  const ha=rows[0].y.heat, hb=rows[1].y.heat;
+  if(Math.abs(ha-hb)>=0.5){const hot=ha>hb?0:1;p.push(`${N[hot]} gets more afternoon sun in summer (${dur(Math.max(ha,hb))} a day after 2 PM), so it will likely run warmer.`);}
+  const guesses=[0,1].map(i=>5-Object.values(S.listings[i].src).filter(Boolean).length);
+  if(guesses[0]+guesses[1])p.push(`<span style="color:var(--slate)">This rests on ${guesses[0]+guesses[1]} guessed detail${guesses[0]+guesses[1]>1?"s":""}. Confirm ${guesses[0]+guesses[1]>1?"them":"it"} on a visit before deciding.</span>`);
+  $("verdict").innerHTML=p.map(x=>`<p>${x}</p>`).join("");
+}
+$("ltime").addEventListener("input",e=>{S.hour=+e.target.value;renderListings();});
+$("lmonth").addEventListener("change",e=>{S.month=+e.target.value;$("month").value=S.month;fitSelect($("month"));renderListings();});
 
-  function renderPlan(){
-    const lbl=(state.dir==="east"?"East":"West")+"-facing living room";
-    $("planTitle").textContent=lbl;
-    $("planSub").textContent="Sample Dallas room · "+(state.sur==="clear"?"clear surroundings":"tree-shaded");
-    const seasons=["summer","winter"]; let bars="", flags=[];
-    seasons.forEach(se=>{const o={...state,season:se};const l=dayList(o);
-      bars+=`<div class="bar"><div>${se==="summer"?"☀ Summer":"❄ Winter"}<div style="font-weight:500;font-size:12px;color:var(--muted)">${rangeText(l)}</div></div><div class="strip">${l.map(x=>`<i title="${fmt(x.hour)}" style="background:${x.light==="direct"?"var(--yellow)":x.light==="ambient"?"var(--powder-2)":"#D6D9E2"}"></i>`).join("")}</div></div>`;
-      const desk=l.filter(x=>x.direct&&x.hits.desk).map(x=>x.hour), tv=l.filter(x=>x.direct&&x.hits.tv).map(x=>x.hour), heat=se==="summer"?l.filter(x=>x.direct&&x.hour>=14).map(x=>x.hour):[];
-      if(desk.length) flags.push(["🖥️ Desk glare ("+se+")","Direct sun on the desk around "+desk.map(fmt).join(", ")+"."]);
-      if(tv.length) flags.push(["📺 TV glare ("+se+")","Sun reaches the TV wall around "+tv.map(fmt).join(", ")+"."]);
-      if(heat.length) flags.push(["🌡️ Afternoon heat ("+se+")","Direct western sun from "+fmt(heat[0])+" on."]);
-    });
-    bars=`<div class="bar" style="font-weight:500;font-size:11px;color:var(--muted)"><div></div><div class="strip" style="height:auto">${Array.from({length:15},(_,i)=>`<span style="text-align:center">${(i%2===0)?fmtShort(i+6):""}</span>`).join("")}</div></div>`+bars;
-    $("planBars").innerHTML=bars;
-    if(!flags.length) flags.push(["✓ No glare flagged","The desk and TV stay out of direct sun in this scenario."]);
-    $("planFlags").innerHTML=flags.map(([b,p])=>`<div class="flag"><b>${b}</b>${p}</div>`).join("");
-    const lSum=dayList({...state,season:"summer"}); const fr=lSum.find(x=>x.direct);
-    const checks=[
-      fr?`Visit around ${fmt(fr.hour)} to see the first direct sun hit the room.`:"Visit on a bright day to judge the ambient light.",
-      "Sit at the desk spot with your laptop and check the screen for glare.",
-      state.sur==="trees"?"Ask if the trees are deciduous (do they lose leaves in winter?).":"Check what's across from the window (could anything be built there?).",
-      state.dir==="west"?"Ask about summer cooling costs and whether blinds are included.":"Check if the blinds close fully for early-morning sun.",
-      "Notice where a lamp would be needed for evening calls."
-    ];
-    const scenario = state.dir + ":" + state.sur;
-    if (checklistScenario === scenario) return;
-    checklistScenario = scenario;
-    $("planChecks").innerHTML=checks.map((c,i)=>`<label class="check"><input type="checkbox" id="ck${i}"><span>${c}</span></label>`).join("");
-  }
-  function renderAll(){
-    drawRoom($("thumbRoom"),analyze(9,{dir:"east",sur:"clear",season:"summer"}),{dir:"east",sur:"clear",season:"summer"});
-    drawRoom($("setupRoom"),analyze(9,state),state);
-    setPressed($("dirChoices"),"dir",state.dir); setPressed($("surChoices"),"sur",state.sur);
-    $("coachSetup").classList.toggle("show",state.walk===1);
-    $("coachPlan").classList.toggle("show",state.walk===4);
-    renderRoom(); renderPlan();
-  }
+/* ---------- Tour plan ---------- */
+let checked={}; try{checked=JSON.parse(localStorage.getItem("nla-checks")||"{}");}catch(e){checked={};}
+function tourScenario(){if(S.tourSrc==="sample")return {o:sampleScenario(),name:"the sample room"};const i=+S.tourSrc;return {o:listingScenario(i),name:S.listings[i].name};}
+function renderTour(){
+  $("tourSrc").innerHTML=`<option value="sample">The sample room</option>`+S.listings.map((l,i)=>`<option value="${i}"${String(i)===S.tourSrc?" selected":""}>${esc(l.name)}</option>`).join("");
+  $("tourSrc").value=S.tourSrc;
+  const {o,name}=tourScenario();
+  $("yearTitle").textContent=S.tourSrc==="sample"?"Your room across the year":name+" across the year";
+  $("yearSub").textContent=`${cap(compass(o.bearing))}-facing window, ${o.sur==="clear"?"open view":o.sur==="trees"?"trees nearby":"building across"}${S.tourSrc==="sample"?"":", "+FLOORS[o.floor].toLowerCase()}, with your current furniture layout.`;
+  const hrs=[]; for(let h=5;h<21.01;h+=0.5)hrs.push(h);
+  let g=`<span></span>`+hrs.map(h=>`<span class="h">${Number.isInteger(h)&&h%2===1?fmtShort(h).replace(":00","").replace(" ",""):""}</span>`).join("");
+  let summary=[];
+  MONTHS.forEach((m,i)=>{
+    const oo={...o,month:i}; g+=`<span class="m">${m.slice(0,3)}</span>`;
+    let deskH=0,dirH=0;
+    hrs.forEach(h=>{const r=analyze(oo,h);const c=r.direct&&r.hits.desk?"desk":r.light;if(c==="desk")deskH+=.5;if(r.direct)dirH+=.5;
+      g+=`<i class="${c}${i===S.month&&Math.abs(h-S.hour)<0.26?" now":""}" title="${m} ${fmt(h)}"></i>`;});
+    summary.push(`${m}: about ${dirH} h of direct sun${deskH?", "+deskH+" h on the desk":""}`);
+  });
+  $("year").innerHTML=g; $("year").setAttribute("aria-label","Direct sun by month and hour. "+summary.join(". "));
+  const lm=day(o), sp=spans(lm,x=>x.direct), dk=spans(lm,x=>x.direct&&x.hits.desk);
+  const w={...o,month:o.month>=3&&o.month<=8?11:5}, lw=day(w), spw=spans(lw,x=>x.direct);
+  const v=[];
+  if(sp.length)v.push([`${fmtShort(sp[0][0])} in ${MONTHS[o.month]}`,"When direct sun first enters the room. See where it lands on the floor."]);
+  else v.push([`Midday in ${MONTHS[o.month]}`,"There's no direct sun, so judge whether the ambient light is enough for you."]);
+  if(dk.length)v.push([`${fmtShort(dk[0][0])} to ${fmtShort(dk[0][1])}`,"The desk spot gets sun. Bring a laptop and check the screen."]);
+  v.push([`${MONTHS[w.month]}, if you can`,spw.length?`The sun changes a lot by then: ${spanText(spw)}. Ask the owner or agent how the room feels that time of year.`:`The room gets no direct sun in ${MONTHS[w.month]}. Ask how bright it feels in that season.`]);
+  $("visits").innerHTML=v.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join("");
+  const westish=o.bearing>=150&&o.bearing<=320;
+  const c=["Sit where the desk would go with your laptop and look for glare.",
+    "Close the blinds and check they block the light fully.",
+    o.sur==="trees"?"Ask whether the trees lose their leaves in winter.":o.sur==="building"?"Notice how tall the building across is and when it shades the window.":"Look at what's across from the window and whether anything could be built there.",
+    westish?"Ask about summer cooling costs and recent electric bills.":"Check whether early morning sun would reach a bed in other rooms.",
+    "Notice where you'd need a lamp for evening calls."];
+  if(S.tourSrc!=="sample"){const l=S.listings[+S.tourSrc];Object.keys(l.src).filter(k=>!l.src[k]).forEach(k=>c.unshift({size:"Measure the room; the size was a guess.",window:"Check the window size and type; it was a guess.",bearing:"Confirm which way the window faces with a compass app.",floor:"Confirm which floor the unit is on.",sur:"Look at what's outside the window; it was a guess."}[k]));}
+  const key=(S.tourSrc==="sample"?"s":"l"+S.tourSrc)+"-"+o.bearing+"-"+o.sur;
+  $("checks").innerHTML=c.map((t,i)=>`<label><input type="checkbox" data-c="${key}-${i}"${checked[key+"-"+i]?" checked":""}><span>${t}</span></label>`).join("");
+  $("checks").querySelectorAll("input").forEach(x=>x.addEventListener("change",()=>{checked[x.dataset.c]=x.checked;try{localStorage.setItem("nla-checks",JSON.stringify(checked));}catch(e){}}));
+}
+$("tourSrc").addEventListener("change",e=>{S.tourSrc=e.target.value;renderTour();});
+$("print").onclick=()=>window.print();
+$("backRoom").onclick=()=>setTab("room");
 
-  function syncWalkthrough(){
-    if (state.walk===2 || state.walk===3) {
-      state.walk = state.dir==="east" && state.sur==="clear" && state.season==="summer"
-        ? (state.hour===9 ? 2 : state.hour===15 ? 3 : state.walk) : 0;
-    }
-  }
+/* ---------- tabs ---------- */
+const TABS=["room","compare","listings","tour"];
+function setTab(t){S.tab=t;stop();TABS.forEach(k=>{const b=$("tab-"+k);b.setAttribute("aria-selected",k===t);b.tabIndex=k===t?0:-1;$("view-"+k).hidden=k!==t;});
+  if(t==="compare"){buildCompare();renderCompare();}
+  if(t==="listings"){[0,1].forEach(buildListing);$("lmonth").value=S.month;renderListings();tick("g3");}
+  if(t==="tour")renderTour(); if(t==="room")renderRoom();}
+TABS.forEach((k,i)=>{const b=$("tab-"+k);b.onclick=()=>setTab(k);b.addEventListener("keydown",e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){const n=TABS[(i+d+TABS.length)%TABS.length];setTab(n);$("tab-"+n).focus();}});});
+$("hideGuide").onclick=()=>{$("guide").hidden=true;};
 
-  // events
-  $("startWalk").onclick=()=>{Object.assign(state,{dir:"east",sur:"clear",season:"summer",hour:9,walk:1,desk:{...OBJ.desk}});show("setup");};
-  $("startFree").onclick=()=>{state.walk=0;show("setup");};
-  $("toRoom").onclick=()=>{if(state.walk===1){state.walk=state.dir==="east"&&state.sur==="clear"?2:0;state.hour=9;state.season="summer";}show("room");};
-  $("toPlan").onclick=()=>{if(state.walk>=2)state.walk=4;show("plan");};
-  $("coachNext").onclick=()=>{if(state.walk===2){state.walk=3;state.hour=15;renderRoom();}else if(state.walk===3){state.walk=4;show("plan");}};
-  document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.go)));
-  $("dirChoices").addEventListener("click",e=>{const b=e.target.closest("[data-dir]");if(b){state.dir=b.dataset.dir;syncWalkthrough();renderAll();}});
-  $("surChoices").addEventListener("click",e=>{const b=e.target.closest("[data-sur]");if(b){state.sur=b.dataset.sur;syncWalkthrough();renderAll();}});
-  $("dirSeg").addEventListener("click",e=>{const b=e.target.closest("[data-dir]");if(b){state.dir=b.dataset.dir;syncWalkthrough();renderAll();}});
-  $("surSeg").addEventListener("click",e=>{const b=e.target.closest("[data-sur]");if(b){state.sur=b.dataset.sur;syncWalkthrough();renderAll();}});
-  $("seasonSeg").addEventListener("click",e=>{const b=e.target.closest("[data-season]");if(b){state.season=b.dataset.season;syncWalkthrough();renderAll();}});
-  $("hour").addEventListener("input",e=>{state.hour=+e.target.value;
-    syncWalkthrough();
-    renderRoom();});
-  window.__nla={state,analyze,dayList,rangeText};
-  renderAll();
+function renderAll(){if(S.tab==="room")renderRoom();else if(S.tab==="compare"){buildCompare();renderCompare();}else if(S.tab==="listings")renderListings();else renderTour();}
+["dir","sur","month"].forEach(i=>fitSelect($(i)));
+if(document.fonts)document.fonts.ready.then(()=>["dir","sur","month"].forEach(i=>fitSelect($(i))));
+renderRoutine();
+window.__nla={S,analyze,day,setTab,routineYear,listingScenario};
+renderRoom();
 })();
 </script>
 </body>
