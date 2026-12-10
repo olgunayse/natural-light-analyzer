@@ -30,9 +30,11 @@ button,select,input{font:inherit;color:inherit}
 
 /* scenario sentence */
 .scenario{font-stretch:118%;font-weight:600;font-size:clamp(26px,3.6vw,46px);line-height:1.18;letter-spacing:-.015em;margin:28px 0 22px;max-width:30ch}
-.scenario label{position:relative;display:inline-block;font-size:18px}
-.scenario select{appearance:none;-webkit-appearance:none;border:0;background:transparent;font-weight:700;font-stretch:118%;font-size:inherit;letter-spacing:inherit;padding:0 .9em 0 0;border-bottom:4px solid var(--sun);cursor:pointer;line-height:1.05}
+.scenario label{position:relative;display:inline-block}
+.scenario .selected-word{display:block;padding-right:.9em;border-bottom:4px solid var(--sun);font-weight:700;white-space:nowrap}
+.scenario select{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:18px}
 .scenario select option{font-size:18px;font-weight:400}
+.scenario label:has(select:focus-visible){outline:2px solid var(--ink);outline-offset:3px}
 .scenario label::after{content:"";position:absolute;right:.15em;top:50%;width:.32em;height:.32em;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:translateY(-70%) rotate(45deg);pointer-events:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
@@ -646,10 +648,21 @@ document.addEventListener("change",e=>{const t=e.target;if(t.dataset.r==null)ret
 /* scenario sentence */
 const monthOpts=sel=>MONTHS.map((m,i)=>`<option value="${i}"${i===S.month?" selected":""}>${m}</option>`).join("");
 $("month").innerHTML=monthOpts(); $("lmonth").innerHTML=monthOpts();
-function fitSelect(sel){const t=document.createElement("span");t.style.cssText="position:absolute;visibility:hidden;white-space:pre;font:inherit;font-weight:700;font-stretch:118%";t.textContent=sel.options[sel.selectedIndex].text;sel.parentNode.appendChild(t);sel.style.width=(t.getBoundingClientRect().width/parseFloat(getComputedStyle(sel).fontSize)+1.05)+"em";t.remove();}
+const scenarioControls=["dir","sur","month"].map(id=>$(id));
+for(const select of scenarioControls){
+  const word=document.createElement("span");
+  word.className="selected-word";
+  word.setAttribute("aria-hidden","true");
+  select.before(word);
+}
+function updateScenarioWords(){
+  for(const select of scenarioControls){
+    select.previousElementSibling.textContent=select.selectedOptions[0].text;
+  }
+}
 function onScenario(){S.bearing=+$("dir").value;S.sur=$("sur").value;S.month=+$("month").value;$("lmonth").value=S.month;
   S.cmp[0]={bearing:S.bearing,sur:S.sur,month:S.month}; S.cmp[1]={bearing:S.bearing,sur:S.sur,month:S.month===11?5:(S.month+6)%12};
-  ["dir","sur","month"].forEach(i=>fitSelect($(i)));renderAll();}
+  updateScenarioWords();renderAll();}
 ["dir","sur","month"].forEach(i=>$(i).addEventListener("change",onScenario));
 
 /* ---------- Compare months ---------- */
@@ -775,7 +788,7 @@ function renderVerdict(){
   $("verdict").innerHTML=p.map(x=>`<p>${x}</p>`).join("");
 }
 $("ltime").addEventListener("input",e=>{S.hour=+e.target.value;renderListings();});
-$("lmonth").addEventListener("change",e=>{S.month=+e.target.value;$("month").value=S.month;fitSelect($("month"));renderListings();});
+$("lmonth").addEventListener("change",e=>{S.month=+e.target.value;$("month").value=S.month;updateScenarioWords();renderListings();});
 
 /* ---------- Tour plan ---------- */
 let checked={}; try{checked=JSON.parse(localStorage.getItem("nla-checks")||"{}");}catch(e){checked={};}
@@ -830,8 +843,7 @@ TABS.forEach((k,i)=>{const b=$("tab-"+k);b.onclick=()=>setTab(k);b.addEventListe
 $("hideGuide").onclick=()=>{$("guide").hidden=true;};
 
 function renderAll(){if(S.tab==="room")renderRoom();else if(S.tab==="compare"){buildCompare();renderCompare();}else if(S.tab==="listings")renderListings();else renderTour();}
-["dir","sur","month"].forEach(i=>fitSelect($(i)));
-if(document.fonts)document.fonts.ready.then(()=>["dir","sur","month"].forEach(i=>fitSelect($(i))));
+updateScenarioWords();
 renderRoutine();
 window.__nla={S,analyze,day,setTab,routineYear,listingScenario};
 renderRoom();
