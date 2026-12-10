@@ -126,6 +126,15 @@
     h1{font-size:38px}
     .tl{height:40px;font-size:10px}.tl small{display:none}
   }
+#mainRoom [data-desk]{cursor:grab;touch-action:none}
+#mainRoom [data-desk]:focus-visible rect:first-of-type{stroke:#285a92;stroke-width:4}
+.desk-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 12px}
+.desk-feedback{font-size:.88rem;color:var(--navy-2);margin:0 0 16px}
+.comparison{margin-top:20px}
+.comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.comparison-grid figure{margin:0}
+.comparison-grid figcaption{font-size:.88rem;color:var(--navy-2)}
+@media(max-width:600px){.comparison-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -219,14 +228,16 @@
           <div class="seg" id="dirSeg"><button data-dir="east" aria-pressed="true">East window</button><button data-dir="west" aria-pressed="false">West window</button></div>
           <div class="seg" id="surSeg"><button data-sur="clear" aria-pressed="true">Clear</button><button data-sur="trees" aria-pressed="false">Tree-shaded</button></div>
         </div>
-        <svg class="room" id="mainRoom" viewBox="0 0 680 470" role="img" aria-label="Room diagram"></svg>
+        <svg class="room" id="mainRoom" viewBox="0 0 680 470" role="group" aria-label="Room diagram"></svg>
+        <div class="desk-tools"><span>Drag the desk or focus it and use the arrow keys.</span><button class="btn secondary small" id="resetDesk">Reset desk</button></div>
+        <p class="desk-feedback" id="deskFeedback" aria-live="polite"></p>
         <div class="legend">
           <span><i style="background:var(--yellow-2);border:1.5px solid var(--yellow)"></i>Direct sunlight</span>
           <span><i style="background:var(--powder-2);border:1.5px solid var(--powder)"></i>Ambient daylight</span>
           <span><i style="background:#C9CEDB"></i>No daylight</span>
         </div>
         <div class="slider-wrap">
-          <div class="tlhead"><b>Drag through the day</b><span id="sunPos">Sun: east, 31° high</span></div>
+          <div class="tlhead"><b>Drag through the day</b></div>
           <input type="range" id="hour" min="6" max="20" step="1" value="9" aria-label="Hour of day">
           <div class="tlhead"><b>Timeline · tap an hour</b><span>Yellow = direct sun in the room</span></div>
           <div class="timeline" id="timeline"></div>
@@ -236,16 +247,27 @@
         <div class="card summary">
           <h3>Direct sun today</h3>
           <div class="num" id="sumHours">7 AM – 12 PM</div>
-          <p id="sumSub">6 hours · east window · summer · clear</p>
+          <p id="sumSub"></p>
+          <p><b id="sunPos"></b></p>
+          <p>A lower sun angle can send light farther into the room when it enters the window.</p>
         </div>
         <div id="tips" class="side"></div>
         <div class="disclaimer">ⓘ <span>Illustrative sample scenario based on typical Dallas sun angles. Not a measurement of a real listing.</span></div>
         <div class="row">
           <button class="btn" id="toPlan">Build my tour plan →</button>
           <button class="btn secondary small" data-go="setup">Edit room</button>
+          <button class="btn secondary small" id="compareBtn" aria-expanded="false" aria-controls="comparePanel">Compare seasons</button>
         </div>
       </div>
     </div>
+    <section class="card comparison" id="comparePanel" hidden>
+      <h2>Summer and winter</h2>
+      <p id="compareContext"></p>
+      <div class="comparison-grid">
+        <figure><h3>Summer</h3><svg class="room" id="summerRoom" viewBox="0 0 680 470" role="img" aria-label="Summer room diagram"></svg><figcaption id="summerCaption"></figcaption></figure>
+        <figure><h3>Winter</h3><svg class="room" id="winterRoom" viewBox="0 0 680 470" role="img" aria-label="Winter room diagram"></svg><figcaption id="winterCaption"></figcaption></figure>
+      </div>
+    </section>
   </section>
 
   <!-- 4. TOUR PLAN -->
@@ -301,7 +323,7 @@
     sofa:{x:0.3,y:4.8,w:2.6,h:6.6,hp:1.5,label:"Sofa"},
     tv:{x:5.2,y:13.0,w:5.2,h:0.75,hp:3.5,label:"TV"}
   };
-  const state={dir:"east",sur:"clear",season:"summer",hour:9,walk:0};
+  const state={dir:"east",sur:"clear",season:"summer",hour:9,walk:0,desk:{...OBJ.desk}};
 
   function analyze(hour,o){
     o=o||state;
@@ -319,7 +341,7 @@
     const light=p.alt<=0?"dark":(direct?"direct":"ambient");
     let amb=p.alt<=0?0:Math.min(1,0.35+p.alt/60); if(o.sur==="trees") amb*=0.75;
     const res={hour,alt:p.alt,az:p.az,inc,direct,blocked,light,amb,tanA,hits:{}};
-    if(direct){ for(const k in OBJ){ res.hits[k]=hitsObj(OBJ[k],res); } }
+    if(direct){ for(const k in OBJ){ res.hits[k]=hitsObj(k==="desk" ? o.desk || OBJ.desk : OBJ[k],res); } }
     return res;
   }
   function beamPoly(r,hp){
@@ -380,11 +402,15 @@
     }
     // furniture
     const fs=`fill="#fff" stroke="#1E2A47" stroke-width="2"`;
-    const d=OBJ.desk, so=OBJ.sofa, tv=OBJ.tv;
+    const d=o.desk || OBJ.desk, so=OBJ.sofa, tv=OBJ.tv;
     const hit=k=>r.direct&&r.hits[k];
+    s+=svg.id==="mainRoom"
+      ? '<g data-desk tabindex="0" role="group" aria-label="Movable desk" aria-describedby="deskFeedback">'
+      : '<g>';
     s+=`<rect x="${X(d.x)}" y="${Y(d.y)}" width="${d.w*S}" height="${d.h*S}" rx="4" ${fs} ${hit("desk")?'fill-opacity=".55"':''}/>`;
     s+=`<rect x="${X(d.x+1.4)}" y="${Y(d.y+0.45)}" width="${1.4*S}" height="${0.28*S}" rx="2" fill="#1E2A47"/>`; // monitor
-    s+=`<path d="M${X(d.x+1.3)} ${Y(3.3)} h${1.6*S} v${0.9*S} a8 8 0 0 1 -8 8 h${-1.6*S+16} a8 8 0 0 1 -8 -8z" fill="#fff" stroke="#1E2A47" stroke-width="1.6"/>`; // chair
+    s+=`<path d="M${X(d.x+1.3)} ${Y(d.y+d.h+0.35)} h${1.6*S} v${0.9*S} a8 8 0 0 1 -8 8 h${-1.6*S+16} a8 8 0 0 1 -8 -8z" fill="#fff" stroke="#1E2A47" stroke-width="1.6"/>`; // chair
+    s+="</g>";
     s+=`<rect x="${X(so.x)}" y="${Y(so.y)}" width="${so.w*S}" height="${so.h*S}" rx="8" ${fs} ${hit("sofa")?'fill-opacity=".55"':''}/>`;
     s+=`<rect x="${X(so.x+0.75)}" y="${Y(so.y+0.4)}" width="${1.6*S}" height="${2.8*S}" rx="5" fill="none" stroke="#1E2A47" stroke-opacity=".5" stroke-width="1.4"/>`;
     s+=`<rect x="${X(so.x+0.75)}" y="${Y(so.y+3.4)}" width="${1.6*S}" height="${2.8*S}" rx="5" fill="none" stroke="#1E2A47" stroke-opacity=".5" stroke-width="1.4"/>`;
@@ -413,7 +439,7 @@
     if(r.alt>0 && Math.abs(r.inc)<90){ const sy=Y(7)+Math.sin(r.inc*Math.PI/180)*170; s+=`<g transform="translate(${X(W)+150},${Math.max(Y(0)+10,Math.min(Y(D)-10,sy))})"><circle r="11" fill="#F2C14E" stroke="#1E2A47" stroke-width="1.5"/></g>`; }
     // hit badges
     const badge=(cx,cy,txt)=>`<g transform="translate(${cx},${cy})"><rect x="-4" y="-15" width="${txt.length*7.6+30}" height="26" rx="13" fill="#1E2A47"/><circle cx="10" cy="-2" r="6" fill="#F2C14E"/><text x="22" y="3" font-size="13" font-weight="700" fill="#fff">${txt}</text></g>`;
-    if(hit("desk")) s+=badge(X(d.x)-6,Y(d.y+d.h+1.95),"Sun on desk · glare");
+    if(hit("desk")) s+=badge(Math.min(X(d.x)-6, X(W)-190),Math.min(Y(d.y+d.h+1.95),Y(D)-10),"Sun on desk · glare");
     if(hit("tv")) s+=badge(X(tv.x)+4,Y(tv.y-0.7),"Sun on TV · glare");
     if(hit("sofa")) s+=badge(X(so.x+0.1),Y(so.y-0.6),"Sun on sofa");
     if(r.blocked) s+=`<g transform="translate(${X(W)-190},${Y(7)})"><rect width="172" height="28" rx="14" fill="#fff" stroke="#1E2A47" stroke-width="1.5"/><text x="14" y="19" font-size="13" font-weight="700" fill="#1E2A47">Trees block low sun</text></g>`;
@@ -424,7 +450,12 @@
   const $=id=>document.getElementById(id);
   let checklistScenario;
   function show(name){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.dataset.screen===name));window.scrollTo(0,0);
-    if(name==="start"){state.walk=0;checklistScenario=undefined;}
+    if(name==="start"){
+      state.walk=0;
+      state.desk={...OBJ.desk};
+      checklistScenario=undefined;
+      if(!$("comparePanel").hidden) $("compareBtn").click();
+    }
     renderAll();}
   function setPressed(container,attr,val){container.querySelectorAll(`[data-${attr}]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset[attr]===val?"true":"false"));}
 
@@ -449,11 +480,18 @@
 
   function renderRoom(){
     const r=analyze(state.hour), list=dayList();
+    const deskFocused = $("mainRoom").contains(document.activeElement);
     drawRoom($("mainRoom"),r);
+    if(deskFocused) $("mainRoom").querySelector("[data-desk]").focus({preventScroll:true});
+    const deskMessage = r.hits.desk ? "Possible screen glare: direct sun reaches the desk."
+      : r.direct ? "Direct sun is in the room, but it misses the desk here."
+      : "No direct sun reaches the desk at this hour.";
+    if($("deskFeedback").textContent !== deskMessage) $("deskFeedback").textContent = deskMessage;
+    if(!$("comparePanel").hidden) renderComparison();
     $("bigTime").textContent=fmt(state.hour);
     const st=$("stateText"); st.className="state"+(r.direct?" direct":"");
     st.textContent=r.light==="dark"?"No daylight":r.direct?"Direct sunlight":"Ambient daylight";
-    $("sunPos").textContent=r.alt<=0?"Sun is below the horizon":"Sun: "+compass(r.az)+", "+Math.round(r.alt)+"° high";
+    $("sunPos").textContent=r.alt<=0?"Sun is below the horizon":"Sun angle at "+fmt(r.hour)+": "+Math.round(r.alt)+"° above the horizon ("+compass(r.az)+")";
     $("hour").value=state.hour;
     const tl=$("timeline"); tl.innerHTML="";
     list.forEach(x=>{const b=document.createElement("button");b.className="tl "+x.light+(x.hour===state.hour?" sel":"");b.dataset.h=x.hour;b.innerHTML=fmtShort(x.hour)+"<small>"+(x.direct?"sun":x.light==="dark"?"dark":"soft")+"</small>";b.setAttribute("aria-label",fmt(x.hour)+": "+x.light);b.onclick=()=>{state.hour=x.hour;syncWalkthrough();renderRoom();tl.querySelector('[data-h="'+x.hour+'"]').focus();};tl.appendChild(b);});
@@ -464,11 +502,66 @@
     setPressed($("seasonSeg"),"season",state.season); setPressed($("dirSeg"),"dir",state.dir); setPressed($("surSeg"),"sur",state.sur);
     // coach
     const coach=$("coachRoom");
-    if(state.walk===2){coach.classList.add("show");$("coachStep").textContent="Walkthrough · Step 2 of 4";$("coachMsg").textContent="9 AM, summer: direct sun reaches the desk, so screen glare is likely. Next, slide to 3 PM.";$("coachNext").textContent="Go to 3 PM →";}
+    if(state.walk===2){coach.classList.add("show");$("coachStep").textContent="Walkthrough · Step 2 of 4";$("coachMsg").textContent="9 AM, summer: try moving the desk to see how glare changes. Next, slide to 3 PM.";$("coachNext").textContent="Go to 3 PM →";}
     else if(state.walk===3){coach.classList.add("show");$("coachStep").textContent="Walkthrough · Step 3 of 4";$("coachMsg").textContent="3 PM, same room: no direct sun, just ambient daylight. Now build a tour plan.";$("coachNext").textContent="Build tour plan →";}
     else coach.classList.remove("show");
     if ((state.walk===2 && state.hour!==9) || (state.walk===3 && state.hour!==15)) coach.classList.remove("show");
   }
+  function renderComparison(){
+    $("compareContext").textContent = fmt(state.hour)+" · "+state.dir+" window · "+(state.sur==="clear"?"clear surroundings":"tree-shaded")+" · same desk position";
+    for(const season of ["summer","winter"]){
+      const options={...state,season};
+      const result=analyze(state.hour,options);
+      drawRoom($(season+"Room"),result,options);
+      const light=result.direct?"Direct sunlight":result.light==="ambient"?"Ambient daylight":"No daylight";
+      const angle=result.alt>0 ? Math.round(result.alt)+"° above the horizon" : "Sun below the horizon";
+      $(season+"Caption").textContent=light+" · "+angle+" · "+(result.hits.desk?"Desk glare possible":"No desk glare flagged");
+    }
+  }
+
+  function moveDesk(x,y){
+    const desk=state.desk;
+    desk.x=Math.max(0.25,Math.min(W-desk.w-0.25,x));
+    desk.y=Math.max(0.25,Math.min(D-desk.h-0.25,y));
+    renderRoom();
+  }
+
+  const roomDiagram=$("mainRoom");
+  const diagramPoint=event=>{
+    return new DOMPoint(event.clientX,event.clientY).matrixTransform(roomDiagram.getScreenCTM().inverse());
+  };
+  let deskDrag;
+  roomDiagram.addEventListener("pointerdown",event=>{
+    if(deskDrag || event.button!==0 || !event.target.closest("[data-desk]")) return;
+    const point=diagramPoint(event);
+    deskDrag={id:event.pointerId,x:point.x/S-state.desk.x,y:point.y/S-state.desk.y};
+    roomDiagram.setPointerCapture(event.pointerId);
+  });
+  roomDiagram.addEventListener("pointermove",event=>{
+    if(deskDrag?.id!==event.pointerId) return;
+    const point=diagramPoint(event);
+    moveDesk(point.x/S-deskDrag.x,point.y/S-deskDrag.y);
+  });
+  roomDiagram.addEventListener("lostpointercapture",()=>{deskDrag=undefined;});
+  roomDiagram.addEventListener("keydown",event=>{
+    if(!event.target.closest("[data-desk]")) return;
+    const offset={ArrowLeft:[-0.5,0],ArrowRight:[0.5,0],ArrowUp:[0,-0.5],ArrowDown:[0,0.5]}[event.key];
+    if(!offset) return;
+    event.preventDefault();
+    moveDesk(state.desk.x+offset[0],state.desk.y+offset[1]);
+  });
+  $("resetDesk").onclick=()=>moveDesk(OBJ.desk.x,OBJ.desk.y);
+  $("compareBtn").onclick=()=>{
+    const panel=$("comparePanel");
+    panel.hidden=!panel.hidden;
+    $("compareBtn").setAttribute("aria-expanded",String(!panel.hidden));
+    $("compareBtn").textContent=panel.hidden?"Compare seasons":"Hide comparison";
+    if(!panel.hidden){
+      renderComparison();
+      panel.scrollIntoView({block:"nearest"});
+    }
+  };
+
   function renderPlan(){
     const lbl=(state.dir==="east"?"East":"West")+"-facing living room";
     $("planTitle").textContent=lbl;
@@ -515,7 +608,7 @@
   }
 
   // events
-  $("startWalk").onclick=()=>{Object.assign(state,{dir:"east",sur:"clear",season:"summer",hour:9,walk:1});show("setup");};
+  $("startWalk").onclick=()=>{Object.assign(state,{dir:"east",sur:"clear",season:"summer",hour:9,walk:1,desk:{...OBJ.desk}});show("setup");};
   $("startFree").onclick=()=>{state.walk=0;show("setup");};
   $("toRoom").onclick=()=>{if(state.walk===1){state.walk=state.dir==="east"&&state.sur==="clear"?2:0;state.hour=9;state.season="summer";}show("room");};
   $("toPlan").onclick=()=>{if(state.walk>=2)state.walk=4;show("plan");};
